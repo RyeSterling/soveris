@@ -166,6 +166,60 @@ body.light .pill.urg{color:var(--mt)}
 .rolebar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
 .rolebar b{display:block;font-size:26px}
 .qa{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ===== Refinements: dark and light themes ===== */
+:root{--c:#131418;--s:#8a96a8;--sf:rgba(148,163,184,.05);--sf2:rgba(148,163,184,.10);--ln:rgba(148,163,184,.13);--t:#e9eef4}
+body{background:radial-gradient(1100px 520px at 12% -12%,rgba(94,240,184,.06),transparent 60%),var(--c)}
+body.light{--c:#e9edf2;--s:#55657a;--m:#2fd3a0;--mt:#0b7a5a;--sf:rgba(255,255,255,.62);--sf2:rgba(15,23,42,.05);--ln:rgba(15,23,42,.10);--t:#1c2536}
+body.light{background:var(--c)}
+body.light .in,body.light .day,body.light .searchbar{background:#f6f8fb}
+body.light .side{background:rgba(255,255,255,.55)}
+body.light .card{box-shadow:0 1px 2px rgba(15,23,42,.05)}
+body.light .dhero{background:linear-gradient(120deg,rgba(47,211,160,.12),rgba(255,255,255,.5) 60%)}
+body.light .mcard{background:#eef2f6}
+
+/* ===== Professional polish ===== */
+h1{letter-spacing:-.02em;font-weight:700}
+.card{transition:border-color .2s}
+.btn{min-height:40px}
+.nav{font-size:14px}
+.mission.cooldown{opacity:.6}
+.mission.upcoming{border-style:dashed}
+.mission.mine{border-color:rgba(94,240,184,.5)}
+.founder-card{display:flex;align-items:center;gap:18px;padding:26px;margin-bottom:4px}
+.ic-badge{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--m);border:1px solid rgba(94,240,184,.35);border-radius:20px;padding:5px 12px;white-space:nowrap}
+.gtitle{margin:0 0 4px;font-size:24px;letter-spacing:-.01em}
+.pillar h3{margin:6px 0 8px;font-size:17px}
+.pillar-holder{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln);font-weight:600}
+.pc-head{display:flex;gap:16px;align-items:center}
+
+/* ===== Mobile: menu drawer, single column, scrollable tables ===== */
+.burger{display:none;position:fixed;top:12px;left:12px;z-index:60;width:44px;height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--c);color:var(--t);font-size:20px;cursor:pointer;align-items:center;justify-content:center}
+.scrim{display:none}
+@media (max-width:900px){
+  #app{grid-template-columns:1fr}
+  .burger{display:flex}
+  .side{position:fixed;left:0;top:0;bottom:0;width:280px;max-width:84vw;height:100vh;z-index:55;transform:translateX(-105%);transition:transform .25s ease;box-shadow:0 0 40px rgba(0,0,0,.35);background:var(--c);padding:24px 16px}
+  body.navopen .side{transform:translateX(0)}
+  body.navopen .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50}
+  .main{padding:72px 16px 32px}
+  .top{flex-direction:column;align-items:flex-start}
+  .top h1{font-size:22px}
+  .dhero{padding:20px}
+  .dgreet{font-size:22px}
+  .dactions{width:100%}
+  .dactions .btn{flex:1}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .qa{grid-template-columns:1fr}
+  .detail-grid{grid-template-columns:1fr}
+  .card{overflow-x:auto}
+  table{min-width:560px}
+  .modal{padding:12px;align-items:flex-end}
+  .mcard{max-height:92vh;border-radius:18px 18px 0 0;max-width:100%;padding:20px}
+  .in{font-size:16px}
+  .btn{min-height:44px}
+}
+@media (min-width:561px) and (max-width:900px){ .g3,.g4{grid-template-columns:1fr 1fr} }
 </style>
 </head>
 <body>
@@ -190,6 +244,8 @@ body.light .pill.urg{color:var(--mt)}
 
 <!-- APP -->
 <div id="app" class="hidden">
+  <button class="burger" onclick="toggleSide()" aria-label="Open menu">☰</button>
+  <div class="scrim" onclick="toggleSide()"></div>
   <aside class="side">
     <div class="brand"><div class="logo">S</div>Soveris</div>
     <div class="me" onclick="go('profile')"><div class="avatar" id="meAv"></div><div><b id="meName"></b><small id="mePos"></small></div></div>
@@ -292,20 +348,6 @@ async function auth(){
   if(!data.session){ $("err").textContent = "Account created. Check your email to confirm it, then log in."; return; }
   boot();
 }
-async function logout(){ await sb.auth.signOut(); location.reload(); }
-async function boot(){
-  const { data: { session } } = await sb.auth.getSession();
-  if(!session) return;
-  const { data, error } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
-  if(error || !data){ $("err").textContent = "Could not load your profile: " + (error?.message || "not found"); return; }
-  me = data;
-  isAdmin = me.role === "admin";
-  $("login").classList.add("hidden");
-  $("app").classList.remove("hidden");
-  buildNav();
-  refreshMe();
-  go("dashboard");
-}
 
 // ---------- Navigation ----------
 const NAV = [
@@ -317,6 +359,7 @@ const NAV = [
 let navSeq = 0, LAST_VIEW = null, LAST_HTML = "";
 async function go(v){
   cur = v;
+  document.body.classList.remove("navopen");
   const seq = ++navSeq;
   const changed = v !== LAST_VIEW;
   document.querySelectorAll(".nav").forEach(b => b.classList.toggle("on", b.dataset.v === v));
@@ -324,7 +367,7 @@ async function go(v){
   const V = {dashboard, missions:missionsView, library:libraryView, courses:coursesView, calendar:calendarView,
     forum:forumView, intro:introView, ranks:ranksView, profile:profileView, members:membersView,
     about:aboutView, messages:messagesView, leaderboard:leaderboardView, contacts:contactsView,
-    reports:reportsView, settings:settingsView, requests:requestsView};
+    reports:reportsView, settings:settingsView, requests:requestsView, audit:auditView};
   const html = await V[v]();
   if(seq !== navSeq) return;
   if(html !== LAST_HTML){ $("main").innerHTML = html; LAST_HTML = html; }
@@ -398,22 +441,6 @@ async function deleteTopic(id){
 }
 
 // ---------- Introduction (founder and officers) ----------
-async function introView(){
-  const { data } = await sb.from("officers").select("*").order("id");
-  const os = data || [];
-  const row = o => `<div class="officer"><div class="avatar sm">${initials(o.name)}</div>
-    <div style="flex:1"><b>${esc(o.name)}</b><div class="muted">${esc(o.title)}</div></div>
-    <div style="text-align:right"><span class="pill ${o.status==='Present'?'m':''}">${o.status==='Present'?'Current':'Past'}</span>
-    <div class="muted">${esc(o.term)}</div>
-    ${isAdmin ? `<button class="btn ghost sm" style="margin-top:6px" onclick="delRow('officers',${o.id})">Remove</button>` : ''}</div></div>`;
-  return `
-  <div class="top"><div><h1>Introduction</h1><p>The founder and the officers who have led Soveris.</p></div>
-    ${isAdmin ? '<button class="btn sm" onclick="officerForm()">+ Add officer</button>' : ''}</div>
-  <div class="grid g2">
-    <div class="card"><div class="sec"><h2>Current officers</h2></div>${os.filter(o=>o.status==="Present").map(row).join("") || '<div class="empty">None yet.</div>'}</div>
-    <div class="card"><div class="sec"><h2>Past officers</h2></div>${os.filter(o=>o.status!=="Present").map(row).join("") || '<div class="empty">None yet.</div>'}</div>
-  </div>`;
-}
 function officerForm(){
   openForm("Add officer", [
     {k:"name", label:"Name"}, {k:"title", label:"Title (e.g. Founder)"}, {k:"term", label:"Term (e.g. 2025 – Present)"},
@@ -449,29 +476,6 @@ const missionRow = m => `
     <div style="min-width:0"><b>${esc(m.title)}</b><div class="muted">Due ${fmt(m.due_date)}</div></div>
     <div style="text-align:right"><span class="rank">${esc(m.rank)}</span><div class="muted" style="margin-top:6px">${timeLeft(m.due_date)}</div></div>
   </div>`;
-function showMission(id){
-  const m = MS.find(x => x.id === id); if(!m) return;
-  const takeBtn = m.taken_by ? '<span class="pill">Already taken</span>' : `<button class="btn" onclick="takeMission(${id})">Take mission</button>`;
-  const delBtn = isAdmin ? `<button class="btn ghost sm" onclick="deleteMission(${id})">Delete</button>` : "";
-  openModal(m.title, `
-    <div class="row" style="justify-content:flex-start;border:0;padding:0;margin-bottom:16px"><span class="rank">${esc(m.rank)}</span><span class="muted">Rank level ${esc(m.rank)}</span></div>
-    <div class="detail-grid">
-      <div class="detail"><div class="lbl">Deadline</div><b>${fmt(m.due_date)}</b></div>
-      <div class="detail"><div class="lbl">Time left</div><b class="mint">${timeLeft(m.due_date)}</b></div>
-    </div>
-    <div class="lbl" style="margin-top:18px">Description</div>
-    <p class="desc">${esc(m.description || "No description provided.")}</p>
-    <div class="row end" style="border:0;margin-top:20px;gap:8px">${delBtn}${takeBtn}</div>`);
-}
-async function takeMission(id){
-  const { data, error } = await sb.from("missions").update({taken_by: me.id}).eq("id", id).is("taken_by", null).select();
-  if(error){ alert(error.message); return; }
-  if(!data || !data.length){ alert("Sorry, someone just took this mission."); closeModal(); render(); return; }
-  closeModal();
-  const el = document.getElementById("m" + id);
-  if(el) el.classList.add("fade");
-  setTimeout(() => { cur = "profile"; render(); }, 450);
-}
 
 // ---------- Dashboard ----------
 
@@ -587,8 +591,7 @@ async function settingsView(){
       <label style="margin-top:0">New password</label><input class="in" id="np1" type="password">
       <label>Confirm new password</label><input class="in" id="np2" type="password">
       <div class="row end" style="border:0;margin-top:14px"><button class="btn sm" onclick="changePassword()">Update password</button></div>
-      <div class="row" style="border:0;margin-top:20px"><div><b>Sign out</b><div class="muted">Log out of this device.</div></div>
-        <button class="btn ghost sm" onclick="logout()">Log out</button></div>
+      
     </div>
   </div>`;
 }
@@ -643,7 +646,7 @@ function startLive(){
   if(LIVE) return;
   LIVE = true;
   let ch = sb.channel("soveris-live");
-  ["missions","mission_takes","forum_topics","forum_replies","messages","events","courses","library_items","officers","profiles","notifications","contact_requests"]
+  ["missions","mission_takes","forum_topics","forum_replies","messages","events","courses","library_items","officers","profiles","notifications","contact_requests","audit_logs","mission_aborts"]
     .forEach(t => { ch = ch.on("postgres_changes", {event:"*", schema:"public", table:t}, liveRefresh); });
   ch.subscribe();
 }
@@ -897,24 +900,6 @@ async function decide(id, status){
 }
 
 // ---------- Members (admin sets position and role) ----------
-async function membersView(){
-  if(!isAdmin) return '<div class="card empty">Admins only.</div>';
-  const [{ data: ps }, { data: pc }] = await Promise.all([
-    sb.from("profiles").select("*").order("name"),
-    sb.from("private_contacts").select("id,email")
-  ]);
-  const emails = Object.fromEntries((pc || []).map(x => [x.id, x.email]));
-  return `
-  <div class="top"><div><h1>Members</h1><p>Set each member's position and role. Only you can change these.</p></div></div>
-  <div class="card" style="overflow-x:auto"><table>
-    <thead><tr><th>Name</th><th>Email</th><th>Position</th><th>Role</th></tr></thead>
-    <tbody>${(ps || []).map(p => `<tr>
-      <td><b>${esc(p.name)}</b></td><td class="muted">${esc(emails[p.id] || "")}</td>
-      <td><input class="in sm" value="${esc(p.position || "")}" onchange="setPosition('${p.id}',this.value)"></td>
-      <td><select class="in sm" onchange="setRole('${p.id}',this.value)">
-        ${["member","officer","admin"].map(r => `<option value="${r}" ${p.role === r ? "selected" : ""}>${r}</option>`).join("")}</select></td></tr>`).join("")}
-    </tbody></table></div>`;
-}
 async function setPosition(id, position){
   if(await run(sb.from("profiles").update({position: position.trim()}).eq("id", id))) render();
 }
@@ -952,40 +937,6 @@ async function saveProfile(){
   if(data) me = data;
   refreshMe(); closeModal(); render();
 }
-async function profileView(){
-  const [{ data: takes }, { data: logs }, { data: pc }, open] = await Promise.all([
-    sb.from("missions").select("title,rank,due_date").eq("taken_by", me.id).order("due_date"),
-    sb.from("time_logs").select("*").eq("user_id", me.id).order("clock_in", {ascending:false}).limit(8),
-    sb.from("private_contacts").select("email").eq("id", me.id).single(),
-    openLog()
-  ]);
-  const lg = logs || [];
-  const hrs = lg.reduce((s,l) => l.clock_out ? s + (new Date(l.clock_out) - new Date(l.clock_in))/36e5 : s, 0);
-  return `
-  <div class="top"><div><h1>My Profile</h1><p>Your details, missions and time log.</p></div>
-    <button class="btn ghost sm" onclick="editProfile()">Edit profile</button></div>
-  <div class="grid g3">
-    <div class="card">
-      <div class="row" style="border:0;padding:0;justify-content:flex-start;gap:16px">${av(me, 64)}
-        <div style="min-width:0"><h2 style="margin:0">${esc(me.name)}</h2><div class="muted" style="word-break:break-all">${esc(pc?.email || "")}</div></div></div>
-      <div style="margin-top:16px">
-        ${[["Role", isAdmin ? "Administrator" : (me.role === "officer" ? "Officer" : "Member")], ["Position", me.position], ["Team", me.team]]
-          .map(([k,v]) => `<div class="row"><span class="muted">${k}</span><b>${esc(v || "—")}</b></div>`).join("")}
-      </div>
-      <p class="desc">${esc(me.bio || "No bio yet.")}</p>
-    </div>
-    <div class="card">
-      <div class="sec"><h2>Time log</h2><button class="btn sm" onclick="clock()">${open ? 'Time out' : 'Time in'}</button></div>
-      <div class="muted" style="margin-bottom:10px">${open ? 'Clocked in since ' + time(open.clock_in) : 'Not clocked in.'} · ${hrs.toFixed(1)} hrs logged</div>
-      ${lg.map(l => `<div class="row"><span>${fmt(l.clock_in)}</span><span class="muted">${l.clock_out ? time(l.clock_out) : 'open'}</span></div>`).join("") || '<div class="empty">No time logged yet.</div>'}
-    </div>
-    <div class="card">
-      <div class="sec"><h2>My missions</h2></div>
-      ${(takes || []).map(t => `<div class="row"><div><b>${esc(t.title)}</b><div class="muted">Due ${fmt(t.due_date)}</div></div><span class="rank">${esc(t.rank)}</span></div>`).join("")
-        || '<div class="empty">No missions taken yet. Visit Missions to take one.</div>'}
-    </div>
-  </div>`;
-}
 
 // ---------- Sidebar: groups (My Profile removed, opened from your name) ----------
 const GROUPS = [
@@ -993,10 +944,10 @@ const GROUPS = [
   ["Work",         ["missions","courses","library"]],
   ["Community",    ["forum","messages","contacts","leaderboard"]],
   ["Organisation", ["intro","ranks","about"]],
-  ["Admin",        ["requests","members","reports"], true],
+  ["Admin", ["requests","audit","members","reports"], true],
   ["Account",      ["settings"]]
 ];
-const EXTRA = [["requests","✋","Requests"],["members","👥","Members"],["reports","▥","Reports"]];
+const EXTRA = [["requests","✋","Requests"],["audit","◷","Audit log"],["members","👥","Members"],["reports","▥","Reports"]];
 function buildNav(){
   const all = Object.fromEntries([...NAV, ...EXTRA].map(n => [n[0], n]));
   $("nav").innerHTML = GROUPS.filter(g => !g[2] || isAdmin).map(([title, keys]) =>
@@ -1045,52 +996,6 @@ function filterCards(q, cls){
 
 // ---------- Missions with categories ----------
 let MIS_F = "All";
-const missionCard = m => `
-  <div class="card mission fitem" data-t="${esc((m.title + " " + (m.category || "")).toLowerCase())}" id="m${m.id}" onclick="showMission(${m.id})">
-    <div class="mt"><span class="rank">${esc(m.rank)}</span><span class="pill">${timeLeft(m.due_date)}</span></div>
-    <h3>${esc(m.title)}</h3>
-    <div class="muted">${esc(m.category || "General")} · Deadline ${fmt(m.due_date)}</div>
-    <div class="muted mint" style="margin-top:auto">View details →</div>
-  </div>`;
-function postForm(){
-  return `<div class="card" style="margin-bottom:18px"><div class="sec"><h2>Post a new mission</h2></div>
-  <div class="grid" style="grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;align-items:end">
-    <div><label>Title</label><input class="in" id="pTitle"></div>
-    <div><label>Category</label><input class="in" id="pCat" value="General"></div>
-    <div><label>Rank</label><select class="in" id="pRank">${RANKS.map(r => `<option>${r[0]}</option>`).join("")}</select></div>
-    <div><label>Deadline</label><input class="in" id="pDue" type="date"></div>
-  </div>
-  <label>Description</label><textarea class="in" id="pDesc" rows="2"></textarea>
-  <div class="row end" style="border:0;margin-top:12px"><button class="btn sm" onclick="postMission()">Post mission</button></div></div>`;
-}
-async function postMission(){
-  const title = $("pTitle").value.trim(), due = $("pDue").value;
-  if(!title || !due){ alert("Add a title and a deadline."); return; }
-  const ok = await run(sb.from("missions").insert({
-    title, rank: $("pRank").value, due_date: due, description: $("pDesc").value.trim(),
-    category: $("pCat").value.trim() || "General"
-  }));
-  if(ok) render();
-}
-async function missionsView(){
-  const [ms, pr] = await Promise.all([
-    sb.from("missions").select("*").order("due_date"),
-    sb.from("profiles").select("id,name")
-  ]);
-  MS = ms.data || [];
-  const names = Object.fromEntries((pr.data || []).map(p => [p.id, p.name]));
-  const cats = ["All", ...new Set(MS.map(m => m.category || "General"))];
-  const open = MS.filter(m => !m.taken_by && (MIS_F === "All" || (m.category || "General") === MIS_F));
-  const taken = MS.filter(m => m.taken_by);
-  return `
-  <div class="top"><div><h1>Missions</h1><p>Choose an open mission. Once someone takes it, it leaves this list.</p></div>
-    <input class="in" style="max-width:240px" placeholder="Search missions..." oninput="filterCards(this.value,'fitem')"></div>
-  <div class="chips">${cats.map(c => `<span class="chip ${c === MIS_F ? 'on' : ''}" onclick="MIS_F=this.textContent;render()">${esc(c)}</span>`).join("")}</div>
-  ${isAdmin ? postForm() : ""}
-  ${open.length ? `<div class="grid g4">${open.map(missionCard).join("")}</div>` : '<div class="card empty">No open missions in this category.</div>'}
-  ${isAdmin && taken.length ? `<div class="card gap"><div class="sec"><h2>Taken missions</h2></div>
-    ${taken.map(m => `<div class="row"><div><b>${esc(m.title)}</b><div class="muted">Taken by ${esc(names[m.taken_by] || "Member")}</div></div><span class="rank">${esc(m.rank)}</span></div>`).join("")}</div>` : ""}`;
-}
 
 // ---------- Courses with categories ----------
 let COU_F = "All";
@@ -1213,48 +1118,66 @@ async function sendRequest(id){
 }
 
 // ---------- Requests (admin) ----------
-async function requestsView(){
-  if(!isAdmin) return '<div class="card empty">Admins only.</div>';
-  await sb.from("notifications").update({read: true}).eq("user_id", me.id).eq("kind", "request");
-  const [{ data: rq }, { data: pr }] = await Promise.all([
-    sb.from("contact_requests").select("*").order("created_at", {ascending:false}),
-    sb.from("profiles").select("id,name")
-  ]);
-  const names = Object.fromEntries((pr || []).map(p => [p.id, p.name]));
-  const list = rq || [];
-  return `
-  <div class="top"><div><h1>Requests</h1><p>Approve a request to show that email for 3 minutes.</p></div></div>
-  <div class="card">${list.length ? list.map(r => `
-    <div class="row" style="align-items:flex-start">
-      <div style="min-width:0"><b>${esc(names[r.from_id] || "Member")}</b> asked for the email of <b>${esc(names[r.target_id] || "Member")}</b>
-        <div class="desc" style="margin-top:6px">“${esc(r.reason || "No reason given")}”</div>
-        <div class="muted" style="margin-top:4px">${fmt(r.created_at.slice(0,10))} ${time(r.created_at)}</div></div>
-      ${r.status === "pending"
-        ? `<div style="display:flex;gap:8px;flex-shrink:0"><button class="btn sm" onclick="decide(${r.id},'approved')">Approve</button><button class="btn ghost sm" onclick="decide(${r.id},'denied')">Decline</button></div>`
-        : `<span class="pill ${r.status === 'approved' ? 'm' : ''}">${r.status === 'approved' && r.approved_until ? 'Approved until ' + time(r.approved_until) : esc(r.status)}</span>`}
-    </div>`).join("") : '<div class="empty">No requests yet.</div>'}</div>`;
-}
 
+// ---------- Official structure (from the Official Roles & Responsibilities document) ----------
+const PILLARS = [
+  {key:"Founder",     title:"Founder",                 focus:"Highest Authority",            desc:"Leads the entire organisation, protects the Vision, Mission and Core Values, makes final decisions, and appoints the Seven Arcana."},
+  {key:"The Fool",    title:"The Fool · Pathfinder",   focus:"Direction and New Beginnings", desc:"Guides the path of Soveris, looks for new opportunities, supports strategic decisions and encourages initiative."},
+  {key:"The Crown",   title:"The Crown · Sovereign",   focus:"Operations and Discipline",    desc:"Manages daily operations, maintains structure and order, oversees systems and processes, and supports accountability."},
+  {key:"The Scale",   title:"The Scale · Arbiter",     focus:"Justice and Documents",        desc:"Manages official documents and records, ensures fairness, handles internal conflicts and protects the rules."},
+  {key:"The Horizon", title:"The Horizon · Wayfarer",  focus:"Long-term Planning",           desc:"Plans the future of Soveris, monitors long-term growth, supports strategy and suggests future improvements."},
+  {key:"The Sage",    title:"The Sage · Oracle",       focus:"Knowledge and Training",       desc:"Oversees learning and development, manages training systems, guides member growth and shares useful knowledge."},
+  {key:"The Spear",   title:"The Spear · Vanguard",    focus:"Action and Execution",         desc:"Turns plans into action, manages projects and challenges, tracks progress and ensures tasks are completed."},
+  {key:"The Lion",    title:"The Lion · Sentinel",     focus:"Strength and Culture",         desc:"Protects the culture of Soveris, builds resilience, supports members under pressure and guards the values."}
+];
+const OFFICER_TITLES = [
+  ["Treasurer",  "Manages budget and finances, tracks expenses and reports financial status."],
+  ["Archivist",  "Manages documents and records, and keeps files organised and up to date."],
+  ["Warden",     "Enforces rules, monitors behaviour and reports violations."],
+  ["Mentor",     "Handles training and guidance, and supports the development of members."],
+  ["Executor",   "Handles projects and tasks, ensures work is completed and reports progress."],
+  ["Herald",     "Handles announcements and communication, and shares official updates."],
+  ["Steward",    "Manages resources and materials, and cares for organisational assets."],
+  ["Sentinel",   "Supports culture and internal strength, and helps maintain high standards."],
+  ["Strategist", "Assists in planning and supports long-term projects."],
+  ["Recruiter",  "Handles new members, and welcomes and screens applicants."]
+];
+const MEMBER_RANKS = [
+  ["Core Member", "Trusted and active member who can take responsibilities and sets a good example."],
+  ["Member",      "Regular active member who follows the values and training and takes part in activities."],
+  ["Trainee",     "New member under evaluation who must show discipline and responsibility while learning."]
+];
+const canAbort = m => m.taken_by === me.id && !!m.taken_at && (Date.now() - new Date(m.taken_at)) < 36e5;
+const until = d => {
+  const ms = new Date(d) - new Date();
+  if(ms <= 0) return "now";
+  const h = Math.floor(ms / 36e5);
+  return h >= 24 ? `${Math.floor(h/24)}d ${h % 24}h` : `${h}h ${Math.floor(ms % 36e5 / 6e4)}m`;
+};
+
+// ---------- Dashboard ----------
 async function dashboard(){
   const now = new Date(), today = now.toISOString().slice(0,10);
-  const [ms, open, ev, topics, ps, clockedIn] = await Promise.all([
+  const [ms, ev, topics, ps, tl, online, act] = await Promise.all([
     sb.from("missions").select("*").order("due_date"),
-    openLog(),
     sb.from("events").select("*").gte("event_date", today).order("event_date").limit(4),
     sb.from("forum_topics").select("id,title,created_at,profiles(name)").order("created_at", {ascending:false}).limit(3),
     sb.from("profiles").select("id,name,role,position,created_at").order("created_at", {ascending:false}),
-    sb.from("time_logs").select("id").is("clock_out", null)
+    sb.from("time_logs").select("clock_in,clock_out").eq("user_id", me.id),
+    isAdmin ? sb.from("time_logs").select("id").is("clock_out", null) : Promise.resolve({data: []}),
+    isAdmin ? sb.from("audit_logs").select("action,detail,created_at,profiles(name)").order("created_at", {ascending:false}).limit(6) : Promise.resolve({data: []})
   ]);
   const all = ms.data || [];
   MS = all;
-  const openM = all.filter(m => !m.taken_by);
+  const openNow = all.filter(m => !m.taken_by && (!m.opens_at || new Date(m.opens_at) <= now));
+  const upcoming = all.filter(m => !m.taken_by && m.opens_at && new Date(m.opens_at) > now);
   const mine = all.filter(m => m.taken_by === me.id);
   const takenAll = all.filter(m => m.taken_by);
   const profiles = ps.data || [];
+  const hours = (tl.data || []).reduce((s,l) => l.clock_out ? s + (new Date(l.clock_out) - new Date(l.clock_in)) / 36e5 : s, 0);
   const hour = now.getHours();
   const greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  const urgent = d => new Date(d + "T23:59:59") - now < 3*864e5;
-
+  const urgent = d => d && new Date(d + "T23:59:59") - now < 3*864e5;
   const hero = `
   <div class="dhero">
     <div>
@@ -1262,12 +1185,10 @@ async function dashboard(){
       <h1 class="dgreet">${greet}, ${esc(me.name.split(" ")[0])}</h1>
       <div class="muted">${now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})} · <span id="clk">${now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})}</span></div>
     </div>
-    <div class="dactions">
-      ${isAdmin ? `<button class="btn ghost sm" onclick="go('requests')">Requests</button>
-        <button class="btn ghost sm" onclick="go('members')">Manage roles</button>
-        <button class="btn ghost sm" onclick="go('missions')">Post mission</button>` : ""}
-      <button class="btn ${open ? 'ghost' : ''}" onclick="clock()">${open ? 'Time out' : 'Time in'}</button>
-    </div>
+    ${isAdmin ? `<div class="dactions">
+      <button class="btn ghost sm" onclick="go('requests')">Requests</button>
+      <button class="btn ghost sm" onclick="go('audit')">Audit log</button>
+      <button class="btn sm" onclick="go('missions')">Post mission</button></div>` : ""}
   </div>`;
   const stat2 = (label, value, hint, icon) => `
     <div class="card dstat"><span class="dico">${icon}</span>
@@ -1287,64 +1208,339 @@ async function dashboard(){
     || '<div class="empty">No upcoming events.</div>';
 
   if(!isAdmin){
-    const pct = all.length ? Math.round(mine.length / all.length * 100) : 0;
     return hero + searchBox() + `
     <div class="grid g4">
-      ${stat2("Open missions", openM.length, "Ready to take", "⚑")}
+      ${stat2("Open missions", openNow.length, "Ready to take", "⚑")}
       ${stat2("My missions", mine.length, "Taken by you", "✓")}
-      ${stat2("Progress", pct + "%", "Of all missions", "%")}
-      ${stat2("Attendance", open ? "On the clock" : "Off the clock", open ? "Since " + time(open.clock_in) : "Press Time in to start", "⏱")}
+      ${stat2("Upcoming", upcoming.length, "Opening soon", "◷")}
+      ${stat2("Hours logged", hours.toFixed(1), "Recorded at sign-in", "⏱")}
     </div>
     <div class="grid g2 gap">
-      <div class="card"><div class="sec"><h2>Missions for you</h2><button class="btn ghost sm" onclick="go('missions')">View all</button></div>
-        ${openM.slice(0,4).map(missionRow).join("") || '<div class="empty">No open missions. Check back soon.</div>'}</div>
+      <div class="card"><div class="sec"><h2>Open missions</h2><button class="btn ghost sm" onclick="go('missions')">Mission board</button></div>
+        ${openNow.slice(0,4).map(missionRow).join("") || '<div class="empty">No open missions right now.</div>'}</div>
+      <div class="card"><div class="sec"><h2>Upcoming missions</h2></div>
+        ${upcoming.slice(0,4).map(m => `
+          <div class="drow" onclick="showMission(${m.id})"><span class="rank">${esc(m.rank)}</span>
+            <div class="drow-main"><b>${esc(m.title)}</b><div class="muted">Opens in ${until(m.opens_at)}</div></div></div>`).join("")
+          || '<div class="empty">Nothing scheduled yet.</div>'}</div>
+    </div>
+    <div class="grid g2 gap">
       <div class="card"><div class="sec"><h2>Latest forum posts</h2><button class="btn ghost sm" onclick="go('forum')">Forum</button></div>${forumRows}</div>
-    </div>
-    <div class="grid g2 gap">
-      <div class="card"><div class="sec"><h2>Upcoming</h2><button class="btn ghost sm" onclick="go('calendar')">Calendar</button></div>${eventRows}</div>
-      <div class="card"><div class="sec"><h2>Quick actions</h2></div>
-        <div class="qa">
-          <button class="btn ghost" onclick="go('missions')">Take a mission</button>
-          <button class="btn ghost" onclick="go('messages')">Messages</button>
-          <button class="btn ghost" onclick="go('library')">Open library</button>
-          <button class="btn ghost" onclick="go('profile')">Edit my profile</button>
-        </div></div>
+      <div class="card"><div class="sec"><h2>Upcoming events</h2><button class="btn ghost sm" onclick="go('calendar')">Calendar</button></div>${eventRows}</div>
     </div>`;
   }
 
-  const count = r => profiles.filter(p => p.role === r).length;
-  const attention = openM.filter(m => urgent(m.due_date)).slice(0,5);
-  const signups = ps.error ? '<div class="empty">Run the created_at step in Supabase to see sign-up dates.</div>'
-    : (profiles.slice(0,5).map(p => `
-      <div class="drow"><div class="drow-main"><b>${esc(p.name)}</b><div class="muted">${esc(p.position || "Member")} · joined ${fmt((p.created_at || "").slice(0,10))}</div></div>
-      <span class="pill ${p.role === 'admin' ? 'm' : ''}">${esc(p.role)}</span></div>`).join("") || '<div class="empty">No members yet.</div>');
+  const attention = openNow.filter(m => urgent(m.due_date)).slice(0,5);
+  const activity = (act.data || []).map(a => `
+    <div class="drow"><div class="drow-main"><b>${esc(a.profiles?.name || "Member")}</b>
+      <div class="muted">${esc(a.action)}${a.detail ? ' · ' + esc(a.detail) : ''}</div></div>
+      <span class="muted">${time(a.created_at)}</span></div>`).join("") || '<div class="empty">No activity yet.</div>';
+  const signups = profiles.slice(0,5).map(p => `
+    <div class="drow"><div class="drow-main"><b>${esc(p.name)}</b><div class="muted">${esc(p.position || "Member")} · joined ${fmt((p.created_at || "").slice(0,10))}</div></div>
+      <span class="pill ${p.role === 'admin' ? 'm' : ''}">${esc(p.role)}</span></div>`).join("") || '<div class="empty">No members yet.</div>';
   return hero + searchBox() + `
   <div class="grid g4">
     ${stat2("Members", profiles.length, "Signed up", "◎")}
-    ${stat2("Open missions", openM.length, "Available to take", "⚑")}
+    ${stat2("Open missions", openNow.length, "Available to take", "⚑")}
     ${stat2("Taken", takenAll.length, "Missions with a taker", "✓")}
-    ${stat2("Clocked in", (clockedIn.data || []).length, "Right now", "⏱")}
+    ${stat2("Online now", (online.data || []).length, "Signed in right now", "●")}
   </div>
   <div class="grid g2 gap">
     <div class="card"><div class="sec"><h2>Needs attention</h2><button class="btn ghost sm" onclick="go('missions')">Missions</button></div>
       ${attention.map(missionRow).join("") || '<div class="empty">Nothing due in the next 3 days.</div>'}</div>
-    <div class="card"><div class="sec"><h2>My missions</h2><button class="btn ghost sm" onclick="go('missions')">Missions</button></div>
-      ${mine.map(missionRow).join("") || '<div class="empty">You have not taken any missions yet.</div>'}</div>
+    <div class="card"><div class="sec"><h2>Recent activity</h2><button class="btn ghost sm" onclick="go('audit')">Audit log</button></div>${activity}</div>
   </div>
   <div class="grid g3 gap">
-    <div class="card"><div class="sec"><h2>Roles</h2><button class="btn ghost sm" onclick="go('members')">Manage</button></div>
-      <div class="rolebar">
-        <div><b>${count("member")}</b><span class="muted">Members</span></div>
-        <div><b>${count("officer")}</b><span class="muted">Officers</span></div>
-        <div><b>${count("admin")}</b><span class="muted">Admins</span></div></div></div>
     <div class="card"><div class="sec"><h2>Recent sign-ups</h2><button class="btn ghost sm" onclick="go('members')">All</button></div>${signups}</div>
-    <div class="card"><div class="sec"><h2>Upcoming</h2><button class="btn ghost sm" onclick="go('calendar')">Calendar</button></div>${eventRows}</div>
-  </div>
-  <div class="card gap"><div class="sec"><h2>Latest forum posts</h2><button class="btn ghost sm" onclick="go('forum')">Forum</button></div>${forumRows}</div>`;
+    <div class="card"><div class="sec"><h2>Upcoming events</h2><button class="btn ghost sm" onclick="go('calendar')">Calendar</button></div>${eventRows}</div>
+    <div class="card"><div class="sec"><h2>Latest forum posts</h2><button class="btn ghost sm" onclick="go('forum')">Forum</button></div>${forumRows}</div>
+  </div>`;
 }
+
+// ---------- Mission board: open, upcoming, your missions, abort ----------
+function missionCard(m, state){
+  const badge = state === "mine" ? "Taken by you"
+    : state === "cooldown" ? "Awaiting approval"
+    : state === "upcoming" ? "Opens in " + until(m.opens_at)
+    : "Open";
+  const foot = state === "mine" ? (canAbort(m) ? "You can still abort" : "Abort window closed")
+    : state === "cooldown" ? "Ask an admin to approve"
+    : state === "upcoming" ? "Coming soon"
+    : "View details →";
+  return `
+  <div class="card mission fitem ${state}" data-t="${esc((m.title + " " + (m.category || "")).toLowerCase())}" id="m${m.id}" onclick="showMission(${m.id})">
+    <div class="mt"><span class="rank">${esc(m.rank)}</span><span class="pill ${state === 'mine' ? 'm' : ''}">${badge}</span></div>
+    <h3>${esc(m.title)}</h3>
+    <div class="muted">${esc(m.category || "General")} · Deadline ${fmt(m.due_date)}</div>
+    <div class="muted mint" style="margin-top:auto">${foot}</div>
+  </div>`;
+}
+function postForm(){
+  return `<div class="card" style="margin-bottom:18px"><div class="sec"><h2>Post a new mission</h2></div>
+  <div class="grid g3" style="gap:12px">
+    <div><label style="margin-top:0">Title</label><input class="in" id="pTitle"></div>
+    <div><label style="margin-top:0">Category</label><input class="in" id="pCat" value="General"></div>
+    <div><label style="margin-top:0">Rank</label><select class="in" id="pRank">${RANKS.map(r => `<option>${r[0]}</option>`).join("")}</select></div>
+    <div><label>Opens on (optional)</label><input class="in" id="pOpen" type="date"></div>
+    <div><label>Deadline</label><input class="in" id="pDue" type="date"></div>
+  </div>
+  <label>Description</label><textarea class="in" id="pDesc" rows="2"></textarea>
+  <div class="row end" style="border:0;margin-top:12px"><button class="btn sm" onclick="postMission()">Post mission</button></div></div>`;
+}
+async function postMission(){
+  const title = $("pTitle").value.trim(), due = $("pDue").value, opens = $("pOpen").value;
+  if(!title || !due){ alert("Add a title and a deadline."); return; }
+  const ok = await run(sb.from("missions").insert({
+    title, rank: $("pRank").value, due_date: due, description: $("pDesc").value.trim(),
+    category: $("pCat").value.trim() || "General", opens_at: opens ? opens + "T00:00:00" : null
+  }));
+  if(ok) render();
+}
+async function missionsView(){
+  const now = new Date();
+  const [ms, pr, ab] = await Promise.all([
+    sb.from("missions").select("*").order("due_date"),
+    sb.from("profiles").select("id,name"),
+    sb.from("mission_aborts").select("mission_id,approved").eq("user_id", me.id)
+  ]);
+  MS = ms.data || [];
+  const names = Object.fromEntries((pr.data || []).map(p => [p.id, p.name]));
+  const blocked = new Set((ab.data || []).filter(a => !a.approved).map(a => a.mission_id));
+  const cat = m => m.category || "General";
+  const cats = ["All", ...new Set(MS.map(cat))];
+  const pick = m => MIS_F === "All" || cat(m) === MIS_F;
+  const mine = MS.filter(m => m.taken_by === me.id && pick(m));
+  const openNow = MS.filter(m => !m.taken_by && (!m.opens_at || new Date(m.opens_at) <= now) && pick(m));
+  const upcoming = MS.filter(m => !m.taken_by && m.opens_at && new Date(m.opens_at) > now && pick(m));
+  const taken = MS.filter(m => m.taken_by && m.taken_by !== me.id && pick(m));
+  return `
+  <div class="top"><div><h1>Mission board</h1><p>Take an open mission. You can abort it within 1 hour of taking it.</p></div>
+    <input class="in" style="max-width:260px" placeholder="Search missions..." oninput="filterCards(this.value,'fitem')"></div>
+  <div class="chips">${cats.map(c => `<span class="chip ${c === MIS_F ? 'on' : ''}" onclick="MIS_F=this.textContent;render()">${esc(c)}</span>`).join("")}</div>
+  ${isAdmin ? postForm() : ""}
+  ${mine.length ? `<div class="sec"><h2>Your missions</h2></div><div class="grid g3">${mine.map(m => missionCard(m, "mine")).join("")}</div>` : ""}
+  <div class="sec gap"><h2>Open now</h2><span class="muted">${openNow.length}</span></div>
+  ${openNow.length ? `<div class="grid g3">${openNow.map(m => missionCard(m, blocked.has(m.id) ? "cooldown" : "open")).join("")}</div>`
+    : '<div class="card empty">No open missions in this category.</div>'}
+  <div class="sec gap"><h2>Upcoming</h2><span class="muted">${upcoming.length}</span></div>
+  ${upcoming.length ? `<div class="grid g3">${upcoming.map(m => missionCard(m, "upcoming")).join("")}</div>`
+    : '<div class="card empty">Nothing scheduled yet.</div>'}
+  ${isAdmin && taken.length ? `<div class="card gap"><div class="sec"><h2>Taken by others</h2></div>
+    ${taken.map(m => `<div class="row"><div><b>${esc(m.title)}</b><div class="muted">Taken by ${esc(names[m.taken_by] || "Member")}</div></div><span class="rank">${esc(m.rank)}</span></div>`).join("")}</div>` : ""}`;
+}
+function showMission(id){
+  const m = MS.find(x => x.id === id); if(!m) return;
+  const upcomingM = m.opens_at && new Date(m.opens_at) > new Date();
+  let actions = "";
+  if(isAdmin) actions += `<button class="btn ghost sm" onclick="deleteMission(${id})">Delete</button>`;
+  if(canAbort(m)) actions += `<button class="btn ghost sm" onclick="abortMission(${id})">Abort mission</button>`;
+  if(!m.taken_by && !upcomingM) actions += `<button class="btn" onclick="takeMission(${id})">Take mission</button>`;
+  const note = canAbort(m)
+    ? `<p class="muted" style="margin-top:12px">You can abort this mission until ${time(new Date(new Date(m.taken_at).getTime() + 36e5))}.</p>`
+    : (m.taken_by === me.id ? '<p class="muted" style="margin-top:12px">The 1-hour abort window for this mission has closed.</p>' : "");
+  openModal(m.title, `
+    <div class="row" style="justify-content:flex-start;border:0;padding:0;margin-bottom:14px;gap:10px">
+      <span class="rank">${esc(m.rank)}</span><span class="muted">${esc(m.category || "General")} · Rank ${esc(m.rank)}</span></div>
+    <div class="detail-grid">
+      <div class="detail"><div class="lbl">Deadline</div><b>${fmt(m.due_date)}</b></div>
+      <div class="detail"><div class="lbl">${upcomingM ? "Opens in" : "Time left"}</div><b class="mint">${upcomingM ? until(m.opens_at) : timeLeft(m.due_date)}</b></div>
+    </div>
+    <div class="lbl" style="margin-top:18px">Description</div>
+    <p class="desc">${esc(m.description || "No description provided.")}</p>
+    ${note}
+    <div class="row end" style="border:0;margin-top:20px;gap:8px;flex-wrap:wrap">${actions}</div>`);
+}
+async function takeMission(id){
+  const { data, error } = await sb.from("missions").update({taken_by: me.id}).eq("id", id).is("taken_by", null).select();
+  if(error){ alert(error.message); return; }
+  if(!data || !data.length){ alert("This mission can't be taken right now. It may already be taken, not yet open, or waiting for admin approval."); }
+  closeModal(); render();
+}
+async function abortMission(id){
+  if(!confirm("Abort this mission? It will return to the board, and you will need admin approval to take it again.")) return;
+  const { error } = await sb.rpc("abort_mission", { p_id: id });
+  if(error){ alert(error.message); return; }
+  closeModal(); render();
+}
+
+// ---------- Sign-out (sign-in is recorded automatically at login) ----------
+async function logout(){
+  await sb.rpc("record_logout");
+  await sb.auth.signOut();
+  location.reload();
+}
+
+// ---------- Introduction: the structure of Soveris ----------
+async function introView(){
+  const { data } = await sb.from("profiles").select("id,name,pillar,officer_title,member_rank");
+  const list = data || [];
+  const byPillar = Object.fromEntries(list.filter(p => p.pillar).map(p => [p.pillar, p]));
+  const founder = byPillar["Founder"];
+  const holder = h => h ? esc(h.name) : '<span class="muted">Vacant</span>';
+  return `
+  <div class="top"><div><h1>Introduction</h1><p>The structure of Soveris: the founder, the seven pillars, the officers and the member ranks.</p></div></div>
+  <div class="card founder-card">
+    <span class="ic-badge">Founder</span>
+    <div style="flex:1;min-width:0"><h2 class="gtitle">${founder ? esc(founder.name) : 'Vacant'}</h2>
+      <div class="muted">${esc(PILLARS[0].desc)}</div></div>
+  </div>
+  <div class="sec gap"><h2>The Seven Arcana</h2><span class="muted">One holder for each pillar</span></div>
+  <div class="grid g3">${PILLARS.slice(1).map(p => `
+    <div class="card pillar">
+      <div class="lbl">${esc(p.focus)}</div>
+      <h3>${esc(p.title)}</h3>
+      <div class="muted" style="line-height:1.6">${esc(p.desc)}</div>
+      <div class="pillar-holder">${holder(byPillar[p.key])}</div>
+    </div>`).join("")}</div>
+  <div class="sec gap"><h2>Officers</h2><span class="muted">Open to many members</span></div>
+  <div class="grid g3">${OFFICER_TITLES.map(([t, d]) => {
+    const hs = list.filter(p => p.officer_title === t);
+    return `<div class="card"><h3>${esc(t)}</h3><div class="muted" style="line-height:1.6">${esc(d)}</div>
+      <div class="pillar-holder">${hs.length ? hs.map(h => `<span class="pill">${esc(h.name)}</span>`).join(" ") : '<span class="muted">No one yet</span>'}</div></div>`;
+  }).join("")}</div>
+  <div class="sec gap"><h2>Member ranks</h2><span class="muted">Every member holds one rank</span></div>
+  <div class="grid g3">${MEMBER_RANKS.map(([t, d]) => `<div class="card"><h3>${esc(t)}</h3><div class="muted" style="line-height:1.6">${esc(d)}</div></div>`).join("")}</div>`;
+}
+
+// ---------- Profile: details and your own history ----------
+async function profileView(){
+  const [{ data: takes }, { data: pc }, { data: hist }, { data: tl }] = await Promise.all([
+    sb.from("missions").select("title,rank,due_date").eq("taken_by", me.id).order("due_date"),
+    sb.from("private_contacts").select("email").eq("id", me.id).single(),
+    sb.from("audit_logs").select("action,detail,created_at").eq("user_id", me.id).order("created_at", {ascending:false}).limit(30),
+    sb.from("time_logs").select("clock_in,clock_out").eq("user_id", me.id)
+  ]);
+  const hours = (tl || []).reduce((s,l) => l.clock_out ? s + (new Date(l.clock_out) - new Date(l.clock_in)) / 36e5 : s, 0);
+  const roleLabel = me.pillar || me.officer_title || me.member_rank || "Member";
+  return `
+  <div class="top"><div><h1>My profile</h1><p>Your details, missions and history.</p></div>
+    <button class="btn sm" onclick="editProfile()">Edit profile</button></div>
+  <div class="grid g3">
+    <div class="card">
+      <div class="pc-head">${av(me, 72)}<div style="min-width:0"><h2 style="margin:0;font-size:20px">${esc(me.name)}</h2>
+        <div class="muted" style="word-break:break-all">${esc(pc?.email || "")}</div></div></div>
+      <div class="pill m" style="margin-top:14px">${esc(roleLabel)}</div>
+      <div style="margin-top:16px">
+        ${[["Access", isAdmin ? "Administrator" : (me.role === "officer" ? "Officer" : "Member")],
+           ["Pillar", me.pillar || "None"], ["Officer title", me.officer_title || "None"],
+           ["Member rank", me.member_rank || "Member"], ["Position", me.position || "—"],
+           ["Team", me.team || "—"], ["Hours logged", hours.toFixed(1)]]
+          .map(([k,v]) => `<div class="row"><span class="muted">${k}</span><b>${esc(v)}</b></div>`).join("")}
+      </div>
+      <p class="desc">${esc(me.bio || "No bio yet.")}</p>
+    </div>
+    <div class="card"><div class="sec"><h2>My missions</h2></div>
+      ${(takes || []).map(t => `<div class="row"><div><b>${esc(t.title)}</b><div class="muted">Due ${fmt(t.due_date)}</div></div><span class="rank">${esc(t.rank)}</span></div>`).join("")
+        || '<div class="empty">No missions taken yet. Visit the Mission board to take one.</div>'}</div>
+    <div class="card"><div class="sec"><h2>History</h2></div>
+      ${(hist || []).map(h => `<div class="row"><div><b>${esc(h.action)}</b>${h.detail ? `<div class="muted">${esc(h.detail)}</div>` : ''}</div>
+        <span class="muted" style="white-space:nowrap">${fmt(h.created_at.slice(0,10))} ${time(h.created_at)}</span></div>`).join("")
+        || '<div class="empty">No activity yet.</div>'}</div>
+  </div>`;
+}
+
+// ---------- Members (admin): access, pillar, officer title, rank ----------
+async function setField(id, col, val){
+  const { error } = await sb.from("profiles").update({[col]: val === "" ? null : val}).eq("id", id);
+  if(error){ alert(error.message.includes("one_pillar_holder") ? "That pillar is already held by another member." : error.message); }
+  render();
+}
+async function membersView(){
+  if(!isAdmin) return '<div class="card empty">Admins only.</div>';
+  const [{ data: ps }, { data: pc }] = await Promise.all([
+    sb.from("profiles").select("*").order("name"),
+    sb.from("private_contacts").select("id,email")
+  ]);
+  const list = ps || [];
+  const emails = Object.fromEntries((pc || []).map(x => [x.id, x.email]));
+  const holder = {};
+  list.forEach(p => { if(p.pillar) holder[p.pillar] = p; });
+  const select = (p, col, opts, cur, extra = "") => `<select class="in sm" onchange="setField('${p.id}','${col}',this.value)">
+    ${extra}${opts.map(o => `<option value="${o[0]}" ${cur === o[0] ? 'selected' : ''}>${o[1]}</option>`).join("")}</select>`;
+  const pillarOpts = p => `<select class="in sm" onchange="setField('${p.id}','pillar',this.value)"><option value="">None</option>
+    ${PILLARS.map(x => {
+      const h = holder[x.key], taken = h && h.id !== p.id;
+      return `<option value="${x.key}" ${p.pillar === x.key ? 'selected' : ''} ${taken ? 'disabled' : ''}>${x.key}${taken ? ' (held by ' + esc(h.name) + ')' : ''}</option>`;
+    }).join("")}</select>`;
+  const roleOpts = [["member","Member"], ["officer","Officer"], ["admin","Admin"]];
+  const officerOpts = [["", "None"], ...OFFICER_TITLES.map(o => [o[0], o[0]])];
+  const rankOpts = MEMBER_RANKS.map(r => [r[0], r[0]]);
+  return `
+  <div class="top"><div><h1>Members</h1><p>Set each member's access, pillar, officer title and rank. Each pillar can have only one holder.</p></div></div>
+  <div class="card" style="overflow-x:auto"><table>
+    <thead><tr><th>Name</th><th>Email</th><th>Access</th><th>Pillar</th><th>Officer title</th><th>Member rank</th><th>Position</th></tr></thead>
+    <tbody>${list.map(p => `<tr>
+      <td><b>${esc(p.name)}</b></td>
+      <td class="muted">${esc(emails[p.id] || "")}</td>
+      <td>${select(p, "role", roleOpts, p.role)}</td>
+      <td>${pillarOpts(p)}</td>
+      <td>${select(p, "officer_title", officerOpts, p.officer_title || "")}</td>
+      <td>${select(p, "member_rank", rankOpts, p.member_rank || "Member")}</td>
+      <td><input class="in sm" value="${esc(p.position || "")}" onchange="setField('${p.id}','position',this.value)"></td>
+    </tr>`).join("")}</tbody></table></div>`;
+}
+
+// ---------- Requests (admin): email requests and mission re-approvals ----------
+async function approveRetake(mid, uid){
+  if(await run(sb.from("mission_aborts").update({approved: true}).eq("mission_id", mid).eq("user_id", uid))) render();
+}
+async function requestsView(){
+  if(!isAdmin) return '<div class="card empty">Admins only.</div>';
+  await sb.from("notifications").update({read: true}).eq("user_id", me.id).eq("kind", "request");
+  const [{ data: rq }, { data: pr }, { data: ab }, { data: ms }] = await Promise.all([
+    sb.from("contact_requests").select("*").order("created_at", {ascending:false}),
+    sb.from("profiles").select("id,name"),
+    sb.from("mission_aborts").select("mission_id,user_id,aborted_at").eq("approved", false),
+    sb.from("missions").select("id,title")
+  ]);
+  const names = Object.fromEntries((pr || []).map(p => [p.id, p.name]));
+  const titles = Object.fromEntries((ms || []).map(m => [m.id, m.title]));
+  const list = rq || [], waiting = ab || [];
+  return `
+  <div class="top"><div><h1>Requests</h1><p>Email requests and missions waiting for approval.</p></div></div>
+  <div class="sec"><h2>Email requests</h2></div>
+  <div class="card">${list.length ? list.map(r => `
+    <div class="row" style="align-items:flex-start">
+      <div style="min-width:0"><b>${esc(names[r.from_id] || "Member")}</b> asked for the email of <b>${esc(names[r.target_id] || "Member")}</b>
+        <div class="desc" style="margin-top:6px">“${esc(r.reason || "No reason given")}”</div>
+        <div class="muted" style="margin-top:4px">${fmt(r.created_at.slice(0,10))} ${time(r.created_at)}</div></div>
+      ${r.status === "pending"
+        ? `<div style="display:flex;gap:8px;flex-shrink:0"><button class="btn sm" onclick="decide(${r.id},'approved')">Approve</button><button class="btn ghost sm" onclick="decide(${r.id},'denied')">Decline</button></div>`
+        : `<span class="pill ${r.status === 'approved' ? 'm' : ''}">${r.status === 'approved' && r.approved_until ? 'Approved until ' + time(r.approved_until) : esc(r.status)}</span>`}
+    </div>`).join("") : '<div class="empty">No email requests yet.</div>'}</div>
+  <div class="sec gap"><h2>Mission re-approvals</h2><span class="muted">Members who aborted and need approval to take the mission again</span></div>
+  <div class="card">${waiting.length ? waiting.map(a => `
+    <div class="row"><div><b>${esc(names[a.user_id] || "Member")}</b> · ${esc(titles[a.mission_id] || "Mission")}
+      <div class="muted">Aborted ${fmt(a.aborted_at.slice(0,10))} ${time(a.aborted_at)}</div></div>
+      <button class="btn sm" onclick="approveRetake(${a.mission_id},'${a.user_id}')">Approve</button></div>`).join("")
+    : '<div class="empty">Nothing waiting for approval.</div>'}</div>`;
+}
+
+// ---------- Audit log (admin only, live) ----------
+async function auditView(){
+  if(!isAdmin) return '<div class="card empty">Admins only.</div>';
+  const { data, error } = await sb.from("audit_logs").select("action,detail,created_at,profiles(name)")
+    .order("created_at", {ascending:false}).limit(300);
+  if(error) return `<div class="card empty">${esc(error.message)}</div>`;
+  return `
+  <div class="top"><div><h1>Audit log</h1><p>Sign-ins, sign-outs, missions and changes, as they happen.</p></div>
+    <input class="in" style="max-width:260px" placeholder="Search by name or action..." oninput="filterCards(this.value,'fitem')"></div>
+  <div class="card" style="padding:6px 22px">${(data || []).length ? data.map(r => `
+    <div class="row fitem" data-t="${esc(((r.profiles?.name || "") + " " + r.action + " " + (r.detail || "")).toLowerCase())}">
+      <div style="min-width:0"><b>${esc(r.profiles?.name || "Member")}</b> <span class="muted">· ${esc(r.action)}</span>
+        ${r.detail ? `<div class="muted">${esc(r.detail)}</div>` : ""}</div>
+      <span class="muted" style="white-space:nowrap">${fmt(r.created_at.slice(0,10))} ${time(r.created_at)}</span></div>`).join("")
+    : '<div class="empty">No activity yet.</div>'}</div>`;
+}
+
+function toggleSide(){ document.body.classList.toggle("navopen"); }
 // ---------- Start ----------
 applyTheme();
-sb.auth.onAuthStateChange((event, session) => { if(session) startLive(); });
+sb.auth.onAuthStateChange(async (event, session) => {
+  if(!session) return;
+  if(event === "SIGNED_IN") await sb.rpc("record_login");
+  startLive();
+});
 setMode("login");
 boot();
 </script>
