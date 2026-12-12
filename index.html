@@ -220,6 +220,23 @@ h1{letter-spacing:-.02em;font-weight:700}
   .btn{min-height:44px}
 }
 @media (min-width:561px) and (max-width:900px){ .g3,.g4{grid-template-columns:1fr 1fr} }
+
+/* ===== v5: login, danger zone, roles and ranks ===== */
+.pwrap{position:relative}
+.pwrap .in{padding-right:48px}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--s);cursor:pointer;padding:6px;border-radius:8px;display:flex;align-items:center}
+.eye:hover,.eye.on{color:var(--m)}
+.linkbtn{background:none;border:0;color:var(--m);cursor:pointer;font-size:13px;padding:6px 0}
+.danger{border-color:rgba(239,68,68,.35)}
+.danger-btn{background:#ef4444;color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer}
+.danger-btn:hover{opacity:.9}
+.warnbox{background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.35);border-radius:12px;padding:14px;line-height:1.6}
+.ladder{display:flex;justify-content:space-between;gap:6px;overflow-x:auto;padding:24px 18px}
+.step{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;min-width:48px}
+.node{width:44px;height:44px;border-radius:50%;border:1px solid var(--m);color:var(--m);display:flex;align-items:center;justify-content:center;font-weight:800}
+.step-name{font-size:12px;color:var(--s)}
+.rankcard{display:flex;align-items:center;gap:14px}
+.rankbig{width:52px;height:52px;font-size:20px;border-radius:14px}
 </style>
 </head>
 <body>
@@ -236,8 +253,9 @@ h1{letter-spacing:-.02em;font-weight:700}
     <label>Email</label>
     <input class="in" id="email" type="email" autocomplete="username">
     <label>Password</label>
-    <input class="in" id="pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')auth()">
+    <div class="pwrap"><input class="in" id="pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')auth()"><button type="button" class="eye" id="eyeBtn" onclick="togglePw()" aria-label="Show password"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     <button id="authBtn" class="btn" style="width:100%;margin-top:20px" onclick="auth()">Log in</button>
+    <div style="text-align:right;margin-top:10px"><button type="button" class="linkbtn" onclick="forgotPw()">Forgot password?</button></div>
     <div id="err" class="err"></div>
   </div>
 </div>
@@ -452,14 +470,6 @@ function officerForm(){
 }
 
 // ---------- Ranks ----------
-function ranksView(){
-  return `
-  <div class="top"><div><h1>Ranks</h1><p>Progress from F to SSS.</p></div></div>
-  <div class="grid g3">${RANKS.map((r,i)=>`
-    <div class="card"><div class="row" style="border:0;padding:0;justify-content:flex-start"><span class="rank">${r[0]}</span>
-      <div><b>${esc(r[1])}</b><div class="muted">Rank ${i+1} of ${RANKS.length}</div></div></div>
-      <p class="muted" style="line-height:1.6;margin:14px 0 0">${esc(r[2])}</p></div>`).join("")}</div>`;
-}
 
 // ---------- My profile ----------
 
@@ -573,28 +583,6 @@ async function reportsView(){
 }
 
 // ---------- Settings ----------
-async function settingsView(){
-  const { data } = await sb.from("profiles").select("notify_email,notify_missions,show_leaderboard").eq("id", me.id).single();
-  const s = data || {notify_email:true, notify_missions:false, show_leaderboard:true};
-  const tgl = (k,label,desc,v) => `<div class="row"><div><b>${label}</b><div class="muted">${desc}</div></div>
-    <input type="checkbox" id="s_${k}" ${v ? 'checked' : ''} style="width:18px;height:18px;accent-color:#5ef0b8"></div>`;
-  return `
-  <div class="top"><div><h1>Settings</h1><p>Notifications and account security.</p></div></div>
-  <div class="grid g2">
-    <div class="card"><div class="sec"><h2>Notifications</h2></div>
-      ${tgl("notify_email","Email notifications","Get emails about new activity.", s.notify_email)}
-      ${tgl("notify_missions","Mission alerts","Be notified when a new mission is posted.", s.notify_missions)}
-      ${tgl("show_leaderboard","Show me on leaderboards","Let other members see your score.", s.show_leaderboard)}
-      <div class="row end" style="border:0;margin-top:12px"><button class="btn sm" onclick="saveSettings()">Save preferences</button></div>
-    </div>
-    <div class="card"><div class="sec"><h2>Password and account</h2></div>
-      <label style="margin-top:0">New password</label><input class="in" id="np1" type="password">
-      <label>Confirm new password</label><input class="in" id="np2" type="password">
-      <div class="row end" style="border:0;margin-top:14px"><button class="btn sm" onclick="changePassword()">Update password</button></div>
-      
-    </div>
-  </div>`;
-}
 async function saveSettings(){
   const ok = await run(sb.from("profiles").update({
     notify_email: $("s_notify_email").checked,
@@ -861,28 +849,6 @@ async function messagesView(){
         <div class="muted">${who} · ${m.to_id ? 'Private' : 'Everyone'} · ${fmt(m.created_at.slice(0,10))}</div></div>
       ${isNew ? '<span class="bdg">New</span>' : ''}</div>`;
   }).join("")}</div>` : '<div class="card empty">No messages yet.</div>'}`;
-}
-async function openMessage(id){
-  const m = MSG.find(x => x.id === id); if(!m) return;
-  if(m.from_id !== me.id) await sb.from("message_reads").upsert({message_id: id, user_id: me.id});
-  openModal(m.subject, `
-    <div class="muted">${m.to_id ? 'Private message' : 'To everyone'} · ${fmt(m.created_at.slice(0,10))}</div>
-    <p class="desc">${esc(m.body)}</p>
-    <div class="row end" style="border:0;margin-top:18px">${m.from_id === me.id ? `<button class="btn ghost sm" onclick="deleteMessage(${id})">Delete</button>` : ''}</div>`);
-  updateBadges();
-}
-async function composeForm(){
-  const { data } = await sb.from("profiles").select("id,name").order("name");
-  const people = (data || []).filter(p => p.id !== me.id);
-  const opts = isAdmin ? [["", "Everyone"], ...people.map(p => [p.id, p.name])] : people.map(p => [p.id, p.name]);
-  if(!opts.length) return alert("There is no one else to message yet.");
-  openModal("New message", `
-    <label style="margin-top:0">To</label>
-    <select class="in" id="cTo">${opts.map(o => `<option value="${o[0]}">${esc(o[1])}</option>`).join("")}</select>
-    <label>Subject</label><input class="in" id="cSub">
-    <label>Message</label><textarea class="in" id="cBody" rows="4"></textarea>
-    <p class="muted" style="margin-top:10px">${isAdmin ? 'Choose Everyone to post to all members. ' : ''}Private messages are seen only by you and the person you send to.</p>
-    <div class="row end" style="border:0;margin-top:14px"><button class="btn ghost sm" onclick="closeModal()">Cancel</button><button class="btn sm" onclick="sendMessage()">Send</button></div>`);
 }
 async function sendMessage(){
   const subject = $("cSub").value.trim();
@@ -1403,81 +1369,12 @@ async function introView(){
 }
 
 // ---------- Profile: details and your own history ----------
-async function profileView(){
-  const [{ data: takes }, { data: pc }, { data: hist }, { data: tl }] = await Promise.all([
-    sb.from("missions").select("title,rank,due_date").eq("taken_by", me.id).order("due_date"),
-    sb.from("private_contacts").select("email").eq("id", me.id).single(),
-    sb.from("audit_logs").select("action,detail,created_at").eq("user_id", me.id).order("created_at", {ascending:false}).limit(30),
-    sb.from("time_logs").select("clock_in,clock_out").eq("user_id", me.id)
-  ]);
-  const hours = (tl || []).reduce((s,l) => l.clock_out ? s + (new Date(l.clock_out) - new Date(l.clock_in)) / 36e5 : s, 0);
-  const roleLabel = me.pillar || me.officer_title || me.member_rank || "Member";
-  return `
-  <div class="top"><div><h1>My profile</h1><p>Your details, missions and history.</p></div>
-    <button class="btn sm" onclick="editProfile()">Edit profile</button></div>
-  <div class="grid g3">
-    <div class="card">
-      <div class="pc-head">${av(me, 72)}<div style="min-width:0"><h2 style="margin:0;font-size:20px">${esc(me.name)}</h2>
-        <div class="muted" style="word-break:break-all">${esc(pc?.email || "")}</div></div></div>
-      <div class="pill m" style="margin-top:14px">${esc(roleLabel)}</div>
-      <div style="margin-top:16px">
-        ${[["Access", isAdmin ? "Administrator" : (me.role === "officer" ? "Officer" : "Member")],
-           ["Pillar", me.pillar || "None"], ["Officer title", me.officer_title || "None"],
-           ["Member rank", me.member_rank || "Member"], ["Position", me.position || "—"],
-           ["Team", me.team || "—"], ["Hours logged", hours.toFixed(1)]]
-          .map(([k,v]) => `<div class="row"><span class="muted">${k}</span><b>${esc(v)}</b></div>`).join("")}
-      </div>
-      <p class="desc">${esc(me.bio || "No bio yet.")}</p>
-    </div>
-    <div class="card"><div class="sec"><h2>My missions</h2></div>
-      ${(takes || []).map(t => `<div class="row"><div><b>${esc(t.title)}</b><div class="muted">Due ${fmt(t.due_date)}</div></div><span class="rank">${esc(t.rank)}</span></div>`).join("")
-        || '<div class="empty">No missions taken yet. Visit the Mission board to take one.</div>'}</div>
-    <div class="card"><div class="sec"><h2>History</h2></div>
-      ${(hist || []).map(h => `<div class="row"><div><b>${esc(h.action)}</b>${h.detail ? `<div class="muted">${esc(h.detail)}</div>` : ''}</div>
-        <span class="muted" style="white-space:nowrap">${fmt(h.created_at.slice(0,10))} ${time(h.created_at)}</span></div>`).join("")
-        || '<div class="empty">No activity yet.</div>'}</div>
-  </div>`;
-}
 
 // ---------- Members (admin): access, pillar, officer title, rank ----------
 async function setField(id, col, val){
   const { error } = await sb.from("profiles").update({[col]: val === "" ? null : val}).eq("id", id);
   if(error){ alert(error.message.includes("one_pillar_holder") ? "That pillar is already held by another member." : error.message); }
   render();
-}
-async function membersView(){
-  if(!isAdmin) return '<div class="card empty">Admins only.</div>';
-  const [{ data: ps }, { data: pc }] = await Promise.all([
-    sb.from("profiles").select("*").order("name"),
-    sb.from("private_contacts").select("id,email")
-  ]);
-  const list = ps || [];
-  const emails = Object.fromEntries((pc || []).map(x => [x.id, x.email]));
-  const holder = {};
-  list.forEach(p => { if(p.pillar) holder[p.pillar] = p; });
-  const select = (p, col, opts, cur, extra = "") => `<select class="in sm" onchange="setField('${p.id}','${col}',this.value)">
-    ${extra}${opts.map(o => `<option value="${o[0]}" ${cur === o[0] ? 'selected' : ''}>${o[1]}</option>`).join("")}</select>`;
-  const pillarOpts = p => `<select class="in sm" onchange="setField('${p.id}','pillar',this.value)"><option value="">None</option>
-    ${PILLARS.map(x => {
-      const h = holder[x.key], taken = h && h.id !== p.id;
-      return `<option value="${x.key}" ${p.pillar === x.key ? 'selected' : ''} ${taken ? 'disabled' : ''}>${x.key}${taken ? ' (held by ' + esc(h.name) + ')' : ''}</option>`;
-    }).join("")}</select>`;
-  const roleOpts = [["member","Member"], ["officer","Officer"], ["admin","Admin"]];
-  const officerOpts = [["", "None"], ...OFFICER_TITLES.map(o => [o[0], o[0]])];
-  const rankOpts = MEMBER_RANKS.map(r => [r[0], r[0]]);
-  return `
-  <div class="top"><div><h1>Members</h1><p>Set each member's access, pillar, officer title and rank. Each pillar can have only one holder.</p></div></div>
-  <div class="card" style="overflow-x:auto"><table>
-    <thead><tr><th>Name</th><th>Email</th><th>Access</th><th>Pillar</th><th>Officer title</th><th>Member rank</th><th>Position</th></tr></thead>
-    <tbody>${list.map(p => `<tr>
-      <td><b>${esc(p.name)}</b></td>
-      <td class="muted">${esc(emails[p.id] || "")}</td>
-      <td>${select(p, "role", roleOpts, p.role)}</td>
-      <td>${pillarOpts(p)}</td>
-      <td>${select(p, "officer_title", officerOpts, p.officer_title || "")}</td>
-      <td>${select(p, "member_rank", rankOpts, p.member_rank || "Member")}</td>
-      <td><input class="in sm" value="${esc(p.position || "")}" onchange="setField('${p.id}','position',this.value)"></td>
-    </tr>`).join("")}</tbody></table></div>`;
 }
 
 // ---------- Requests (admin): email requests and mission re-approvals ----------
@@ -1559,9 +1456,202 @@ async function boot(){
   refreshMe();
   go("dashboard");
 }
+// ---------- Login: show/hide password, forgot password, set new password ----------
+function togglePw(){
+  const i = $("pass"), show = i.type === "password";
+  i.type = show ? "text" : "password";
+  $("eyeBtn").setAttribute("aria-label", show ? "Hide password" : "Show password");
+  $("eyeBtn").classList.toggle("on", show);
+}
+async function forgotPw(){
+  const email = $("email").value.trim();
+  if(!email){ $("err").textContent = "Type your email above, then click Forgot password."; return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  $("err").textContent = error ? error.message : "If an account exists for that email, a reset link is on its way. Check your inbox and spam folder.";
+}
+function openRecovery(){
+  openModal("Set a new password", `
+    <label style="margin-top:0">New password</label><input class="in" id="rp1" type="password">
+    <label>Confirm new password</label><input class="in" id="rp2" type="password">
+    <div class="row end" style="border:0;margin-top:16px"><button class="btn sm" onclick="saveNewPassword()">Save password</button></div>`);
+}
+async function saveNewPassword(){
+  const a = $("rp1").value, b = $("rp2").value;
+  if(a.length < 6) return alert("Use at least 6 characters.");
+  if(a !== b) return alert("The passwords don't match.");
+  const { error } = await sb.auth.updateUser({password: a});
+  if(error) return alert(error.message);
+  await sb.auth.signOut();
+  alert("Password updated. Please log in with your new password.");
+  location.href = location.origin + location.pathname;
+}
+
+// ---------- Settings: notifications, password, delete account ----------
+function deleteWarning(){
+  openModal("Delete your account?", `
+    <div class="warnbox"><b>This cannot be undone.</b><br>Your account, profile, history and private contact details will be permanently deleted. Missions you have taken will be released back to the board.</div>
+    <div class="row end" style="border:0;margin-top:18px;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost sm" onclick="closeModal()">Cancel</button>
+      <button class="btn danger-btn sm" onclick="confirmDelete()">Confirm and Delete</button></div>`);
+}
+async function confirmDelete(){
+  const { error } = await sb.rpc("delete_my_account");
+  if(error){ alert(error.message); return; }
+  await sb.auth.signOut();
+  location.reload();
+}
+async function settingsView(){
+  const { data } = await sb.from("profiles").select("notify_email,notify_missions,show_leaderboard").eq("id", me.id).single();
+  const s = data || {notify_email:true, notify_missions:false, show_leaderboard:true};
+  const tgl = (k, label, desc, v) => `<div class="row"><div><b>${label}</b><div class="muted">${desc}</div></div>
+    <input type="checkbox" id="s_${k}" ${v ? 'checked' : ''} style="width:18px;height:18px;accent-color:#5ef0b8"></div>`;
+  return `
+  <div class="top"><div><h1>Settings</h1><p>Notifications, password and your account.</p></div></div>
+  <div class="grid g2">
+    <div class="card"><div class="sec"><h2>Notifications</h2></div>
+      ${tgl("notify_email", "Email notifications", "Get emails about new activity.", s.notify_email)}
+      ${tgl("notify_missions", "Mission alerts", "Be notified when a new mission is posted.", s.notify_missions)}
+      ${tgl("show_leaderboard", "Show me on leaderboards", "Let other members see your score.", s.show_leaderboard)}
+      <div class="row end" style="border:0;margin-top:12px"><button class="btn sm" onclick="saveSettings()">Save preferences</button></div>
+    </div>
+    <div class="card"><div class="sec"><h2>Password</h2></div>
+      <label style="margin-top:0">New password</label><input class="in" id="np1" type="password">
+      <label>Confirm new password</label><input class="in" id="np2" type="password">
+      <div class="row end" style="border:0;margin-top:14px"><button class="btn sm" onclick="changePassword()">Update password</button></div>
+    </div>
+  </div>
+  <div class="card gap danger">
+    <div class="sec"><h2>Delete account</h2></div>
+    <p class="muted" style="margin:0 0 14px">Permanently remove your account and everything linked to it.</p>
+    <button class="btn danger-btn sm" onclick="deleteWarning()">Delete my account</button>
+  </div>`;
+}
+
+// ---------- Members: one Role field (Seven Arcana, officer title, or none) ----------
+async function setRoleValue(id, v){
+  let pillar = null, officer = null;
+  if(v.startsWith("officer:")) officer = v.slice(8);
+  else if(v) pillar = v;
+  const { error } = await sb.from("profiles").update({pillar, officer_title: officer}).eq("id", id);
+  if(error){ alert(error.message.includes("one_pillar_holder") ? "That role is already held by another member." : error.message); }
+  render();
+}
+async function membersView(){
+  if(!isAdmin) return '<div class="card empty">Admins only.</div>';
+  const [{ data: ps }, { data: pc }] = await Promise.all([
+    sb.from("profiles").select("*").order("name"),
+    sb.from("private_contacts").select("id,email")
+  ]);
+  const list = ps || [];
+  const emails = Object.fromEntries((pc || []).map(x => [x.id, x.email]));
+  const holder = {};
+  list.forEach(p => { if(p.pillar) holder[p.pillar] = p; });
+  const roleSel = p => `<select class="in sm" onchange="setRoleValue('${p.id}',this.value)">
+    <option value="">No role (Member)</option>
+    <optgroup label="Seven Arcana (one holder each)">
+      ${PILLARS.slice(1).map(x => { const h = holder[x.key], taken = h && h.id !== p.id;
+        return `<option value="${x.key}" ${p.pillar === x.key ? 'selected' : ''} ${taken ? 'disabled' : ''}>${x.title}${taken ? ' (held by ' + esc(h.name) + ')' : ''}</option>`; }).join("")}
+    </optgroup>
+    <optgroup label="Officers (many allowed)">
+      ${OFFICER_TITLES.map(o => `<option value="officer:${o[0]}" ${p.officer_title === o[0] ? 'selected' : ''}>${o[0]}</option>`).join("")}
+    </optgroup></select>`;
+  const plain = (p, col, opts, cur) => `<select class="in sm" onchange="setField('${p.id}','${col}',this.value)">
+    ${opts.map(o => `<option value="${o[0]}" ${cur === o[0] ? 'selected' : ''}>${o[1]}</option>`).join("")}</select>`;
+  return `
+  <div class="top"><div><h1>Members</h1><p>Give each member a role, rank and access level. Each Seven Arcana pillar can have only one holder.</p></div></div>
+  <div class="card" style="overflow-x:auto"><table>
+    <thead><tr><th>Name</th><th>Email</th><th>Access</th><th>Role</th><th>Member rank</th><th>Position</th></tr></thead>
+    <tbody>${list.map(p => `<tr>
+      <td><b>${esc(p.name)}</b></td>
+      <td class="muted">${esc(emails[p.id] || "")}</td>
+      <td>${plain(p, "role", [["member","Member"],["officer","Officer"],["admin","Admin"]], p.role)}</td>
+      <td>${roleSel(p)}</td>
+      <td>${plain(p, "member_rank", MEMBER_RANKS.map(r => [r[0], r[0]]), p.member_rank || "Member")}</td>
+      <td><input class="in sm" value="${esc(p.position || "")}" onchange="setField('${p.id}','position',this.value)"></td>
+    </tr>`).join("")}</tbody></table></div>`;
+}
+
+// ---------- Profile: one Role field ----------
+async function profileView(){
+  const [{ data: takes }, { data: pc }, { data: hist }, { data: tl }] = await Promise.all([
+    sb.from("missions").select("title,rank,due_date").eq("taken_by", me.id).order("due_date"),
+    sb.from("private_contacts").select("email").eq("id", me.id).single(),
+    sb.from("audit_logs").select("action,detail,created_at").eq("user_id", me.id).order("created_at", {ascending:false}).limit(30),
+    sb.from("time_logs").select("clock_in,clock_out").eq("user_id", me.id)
+  ]);
+  const hours = (tl || []).reduce((s,l) => l.clock_out ? s + (new Date(l.clock_out) - new Date(l.clock_in)) / 36e5 : s, 0);
+  const role = me.pillar || me.officer_title || "None";
+  return `
+  <div class="top"><div><h1>My profile</h1><p>Your details, missions and history.</p></div>
+    <button class="btn sm" onclick="editProfile()">Edit profile</button></div>
+  <div class="grid g3">
+    <div class="card">
+      <div class="pc-head">${av(me, 72)}<div style="min-width:0"><h2 style="margin:0;font-size:20px">${esc(me.name)}</h2>
+        <div class="muted" style="word-break:break-all">${esc(pc?.email || "")}</div></div></div>
+      <div class="pill m" style="margin-top:14px">${esc(role)}</div>
+      <div style="margin-top:16px">
+        ${[["Access", isAdmin ? "Administrator" : (me.role === "officer" ? "Officer" : "Member")],
+           ["Role", role], ["Member rank", me.member_rank || "Member"], ["Position", me.position || "—"],
+           ["Team", me.team || "—"], ["Hours logged", hours.toFixed(1)]]
+          .map(([k,v]) => `<div class="row"><span class="muted">${k}</span><b>${esc(v)}</b></div>`).join("")}
+      </div>
+      <p class="desc">${esc(me.bio || "No bio yet.")}</p>
+    </div>
+    <div class="card"><div class="sec"><h2>My missions</h2></div>
+      ${(takes || []).map(t => `<div class="row"><div><b>${esc(t.title)}</b><div class="muted">Due ${fmt(t.due_date)}</div></div><span class="rank">${esc(t.rank)}</span></div>`).join("")
+        || '<div class="empty">No missions taken yet. Visit the Mission board to take one.</div>'}</div>
+    <div class="card"><div class="sec"><h2>History</h2></div>
+      ${(hist || []).map(h => `<div class="row"><div><b>${esc(h.action)}</b>${h.detail ? `<div class="muted">${esc(h.detail)}</div>` : ''}</div>
+        <span class="muted" style="white-space:nowrap">${fmt(h.created_at.slice(0,10))} ${time(h.created_at)}</span></div>`).join("")
+        || '<div class="empty">No activity yet.</div>'}</div>
+  </div>`;
+}
+
+// ---------- Messages: reply in one click ----------
+async function openMessage(id){
+  const m = MSG.find(x => x.id === id); if(!m) return;
+  if(m.from_id !== me.id) await sb.from("message_reads").upsert({message_id: id, user_id: me.id});
+  const mine = m.from_id === me.id;
+  openModal(m.subject, `
+    <div class="muted">${m.to_id ? 'Private message' : 'To everyone'} · ${fmt(m.created_at.slice(0,10))}</div>
+    <p class="desc">${esc(m.body)}</p>
+    <div class="row end" style="border:0;margin-top:18px;gap:8px;flex-wrap:wrap">
+      ${mine ? `<button class="btn ghost sm" onclick="deleteMessage(${id})">Delete</button>`
+             : `<button class="btn sm" onclick="replyTo(${id})">Reply</button>`}</div>`);
+  updateBadges();
+}
+function replyTo(id){
+  const m = MSG.find(x => x.id === id); if(!m) return;
+  composeForm(m.from_id, m.subject.startsWith("Re: ") ? m.subject : "Re: " + m.subject);
+}
+async function composeForm(toId = "", subj = ""){
+  const { data } = await sb.from("profiles").select("id,name").order("name");
+  const people = (data || []).filter(p => p.id !== me.id);
+  const opts = isAdmin ? [["", "Everyone"], ...people.map(p => [p.id, p.name])] : people.map(p => [p.id, p.name]);
+  if(!opts.length) return alert("There is no one else to message yet.");
+  openModal(toId ? "Reply" : "New message", `
+    <label style="margin-top:0">To</label>
+    <select class="in" id="cTo">${opts.map(o => `<option value="${o[0]}" ${o[0] && o[0] === toId ? 'selected' : ''}>${esc(o[1])}</option>`).join("")}</select>
+    <label>Subject</label><input class="in" id="cSub" value="${esc(subj)}">
+    <label>Message</label><textarea class="in" id="cBody" rows="4" autofocus></textarea>
+    <p class="muted" style="margin-top:10px">${isAdmin ? 'Choose Everyone to post to all members. ' : ''}Private messages are seen only by you and the person you send to.</p>
+    <div class="row end" style="border:0;margin-top:14px"><button class="btn ghost sm" onclick="closeModal()">Cancel</button><button class="btn sm" onclick="sendMessage()">Send</button></div>`);
+}
+
+// ---------- Ranks: F to SSS ----------
+function ranksView(){
+  return `
+  <div class="top"><div><h1>Ranks</h1><p>Members move up from F to SSS through their missions.</p></div></div>
+  <div class="card ladder">${RANKS.map((r,i) => `<div class="step"><div class="node">${r[0]}</div><div class="step-name">${i+1}</div></div>`).join("")}</div>
+  <div class="grid g4 gap">${RANKS.map((r,i) => `
+    <div class="card rankcard"><span class="rank rankbig">${r[0]}</span>
+      <div><b>Rank ${r[0]}</b><div class="muted">${i+1} of ${RANKS.length}</div></div></div>`).join("")}</div>`;
+}
+
 // ---------- Start ----------
 applyTheme();
 sb.auth.onAuthStateChange((event, session) => {
+  if(event === "PASSWORD_RECOVERY"){ openRecovery(); return; }
   if(!session) return;
   if(event === "SIGNED_IN") setTimeout(() => sb.rpc("record_login"), 0);
   startLive();
