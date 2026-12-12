@@ -289,6 +289,43 @@ body.light .mission.mine{border-color:#0a0a12}
 .mprof{border-left:1px solid var(--ln);padding:26px 22px;overflow-y:auto;text-align:center}
 @media (max-width:1200px){.msgs{grid-template-columns:280px 1fr}.mprof{display:none}}
 @media (max-width:900px){.msgs{grid-template-columns:1fr;height:auto}.convs{max-height:36vh}.thread{min-height:60vh}}
+
+/* ===== Sidebar animation ===== */
+@keyframes sideIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes sideFade{from{opacity:0}to{opacity:1}}
+@keyframes badgePulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}70%{box-shadow:0 0 0 7px rgba(239,68,68,0)}}
+.side .brand{animation:sideFade .6s ease both}
+.side .me{animation:sideFade .6s .1s ease both;transition:transform .2s ease,border-color .2s ease}
+.side .me:hover{transform:translateY(-2px);border-color:rgba(94,240,184,.4)}
+.side .navg{animation:sideFade .5s ease both}
+.side .nav{animation:sideIn .45s cubic-bezier(.2,.7,.2,1) both;transition:background .2s ease,transform .2s ease,color .2s ease}
+.side .nav:hover{transform:translateX(4px)}
+.side .nav:nth-child(1){animation-delay:.05s}
+.side .nav:nth-child(2){animation-delay:0.10s}
+.side .nav:nth-child(3){animation-delay:0.15s}
+.side .nav:nth-child(4){animation-delay:0.20s}
+.side .nav:nth-child(5){animation-delay:0.25s}
+.side .nav:nth-child(6){animation-delay:0.30s}
+.side .nav:nth-child(7){animation-delay:0.35s}
+.side .nav:nth-child(8){animation-delay:0.40s}
+.side .nav:nth-child(9){animation-delay:0.45s}
+.side .nav:nth-child(10){animation-delay:0.50s}
+.side .nav:nth-child(11){animation-delay:0.55s}
+.side .nav:nth-child(12){animation-delay:0.60s}
+.side .nav:nth-child(13){animation-delay:0.65s}
+.side .nav:nth-child(14){animation-delay:0.70s}
+.side .nav:nth-child(15){animation-delay:0.75s}
+.side .nav:nth-child(16){animation-delay:0.80s}
+.side .nav:nth-child(17){animation-delay:0.85s}
+.side .nav:nth-child(18){animation-delay:0.90s}
+.side .nav:nth-child(19){animation-delay:0.95s}
+.side .nav:nth-child(20){animation-delay:1.00s}
+.side .bdg:not(.hide){animation:badgePulse 2s ease-in-out infinite}
+.side .nav .ic{transition:transform .25s ease}
+.side .nav:hover .ic{transform:scale(1.15)}
+@media (prefers-reduced-motion: reduce){
+  .side *,.side .nav{animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body>
