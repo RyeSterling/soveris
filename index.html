@@ -1546,6 +1546,19 @@ async function auth(){
     console.error("Login error:", e);
   }
 }
+async function boot(){
+  const { data: { session } } = await sb.auth.getSession();
+  if(!session) return;
+  const { data, error } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
+  if(error || !data){ $("err").textContent = "Could not load your profile: " + (error?.message || "not found"); return; }
+  me = data;
+  isAdmin = me.role === "admin";
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  buildNav();
+  refreshMe();
+  go("dashboard");
+}
 // ---------- Start ----------
 applyTheme();
 sb.auth.onAuthStateChange((event, session) => {
