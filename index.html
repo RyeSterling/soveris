@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Soveris</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cexixseswrjpxcudqyto.supabase.co; connect-src 'self' https://cexixseswrjpxcudqyto.supabase.co wss://cexixseswrjpxcudqyto.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer">
 <style>
 :root{--c:#1d1e22;--s:#94a3b8;--m:#5ef0b8;--sf:rgba(148,163,184,.07);--sf2:rgba(148,163,184,.13);--ln:rgba(148,163,184,.16);--t:#f1f5f9}
 *{box-sizing:border-box}
@@ -132,40 +130,42 @@ body.light .switch{background:rgba(15,23,42,.1)}
 .bdg{margin-left:auto;background:#ef4444;color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;flex-shrink:0}
 .bdg.hide{display:none}
 
-/* ===== v2 comfort + auth ===== */
-body{font-size:15px;line-height:1.55}
-#app{grid-template-columns:272px 1fr}
-.side{padding:28px 18px}.nav{padding:12px 14px;font-size:14.5px;margin-bottom:4px}
-.main{padding:0;max-width:1320px;width:100%;margin:0 auto}
-#main{padding:8px 40px 60px}
-.gsearch{position:sticky;top:0;z-index:20;padding:18px 40px 12px;background:linear-gradient(var(--c) 72%,transparent)}
-.gsearch .in{height:48px;padding-left:44px;border-radius:14px;background:var(--sf)}
-.gico{position:absolute;left:56px;top:31px;color:var(--s);font-size:19px;pointer-events:none}
-.gres{position:absolute;left:40px;right:40px;top:70px;background:var(--c);border:1px solid var(--ln);border-radius:14px;padding:6px 18px;max-height:60vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.4)}
-.gres:empty{display:none}
-.top{background:linear-gradient(135deg,rgba(94,240,184,.13),var(--sf) 65%);border:1px solid var(--ln);border-radius:20px;padding:28px 30px;margin-bottom:28px;align-items:center}
-.top h1{font-size:29px;letter-spacing:-.02em}
-.grid{gap:22px}.gap{margin-top:22px}
-.card{padding:26px;box-shadow:0 12px 32px -20px rgba(0,0,0,.55);transition:border-color .2s,transform .2s}
-.stat{padding:24px}.val{font-size:29px}.sec{margin-bottom:18px}
-.row{padding:15px 0}.row:last-child{border-bottom:0}
-.empty{border:1px dashed var(--ln);border-radius:14px;padding:30px 16px;margin:6px 0}
-.in:focus{box-shadow:0 0 0 3px rgba(94,240,184,.18)}
-.btn:focus-visible,.nav:focus-visible,.eye:focus-visible{outline:2px solid var(--m);outline-offset:2px}
-.center{overflow-y:auto}
-.auth{max-width:460px;padding:36px;box-shadow:0 30px 80px -30px rgba(0,0,0,.65)}
-.pwb{position:relative}.pwb .in{padding-right:48px}
-.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--s);cursor:pointer;padding:8px;display:flex;border-radius:8px}
-.eye:hover{color:var(--t)}.eye .sl{display:none}.eye.on .sl{display:block}
-.gbtn{width:100%;margin-top:20px;display:flex;gap:10px;justify-content:center;align-items:center}
-.or{display:flex;align-items:center;gap:12px;color:var(--s);font-size:12px;margin-top:18px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--ln)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.chk{display:flex!important;gap:10px;align-items:flex-start;font-weight:400!important;line-height:1.4}.chk input{width:auto;margin-top:2px}
-@media (max-width:900px){#app{grid-template-columns:1fr}#main{padding:8px 18px 44px}.gsearch{padding:14px 18px 8px}.gico{left:32px;top:27px}.gres{left:18px;right:18px;top:62px}.two{grid-template-columns:1fr}.top{padding:22px}}
-.danger{border-color:rgba(239,68,68,.4)}
-.btn.dng{background:#ef4444;color:#fff}.btn.dng:disabled{opacity:.4;cursor:not-allowed}
-.warn{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35);border-radius:14px;padding:16px 18px;font-size:14px}
-.warn p{margin:10px 0 6px}.warn ul{margin:0;padding-left:20px;color:var(--s)}.warn li{margin:4px 0}
+.goal{padding:34px 36px;border-left:3px solid var(--m)}
+.goal-eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--s)}
+.goal-title{margin:8px 0 16px;font-size:30px;font-weight:700;letter-spacing:-.01em}
+.goal-lead{font-size:18px;line-height:1.6;margin:0 0 16px}
+.goal-list{margin:12px 0 0;padding:0;list-style:none}
+.goal-list li{position:relative;padding:11px 0 11px 20px;border-bottom:1px solid var(--ln);line-height:1.5}
+.goal-list li:last-child{border-bottom:0}
+.goal-list li::before{content:"";position:absolute;left:0;top:18px;width:6px;height:6px;border-radius:50%;background:var(--m)}
+.goal-summary{border-left:3px solid var(--m)}
+
+.dhero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:26px 28px;margin-bottom:18px;border:1px solid var(--ln);border-radius:18px;background:linear-gradient(120deg,rgba(94,240,184,.12),rgba(148,163,184,.04) 60%)}
+.dkicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--s)}
+.dgreet{margin:6px 0;font-size:28px;letter-spacing:-.01em}
+.dactions{display:flex;gap:8px;flex-wrap:wrap}
+.searchcard{padding:14px 16px;margin-bottom:18px}
+.searchbar{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border:1px solid var(--ln);border-radius:12px;padding:0 14px}
+body.light .searchbar{background:#fff}
+.searchbar:focus-within{border-color:var(--m);box-shadow:0 0 0 3px rgba(94,240,184,.12)}
+.sicon{color:var(--s);font-size:18px}
+.searchin{flex:1;border:0;background:transparent;color:var(--t);padding:13px 0;outline:none;font-size:15px;font-family:inherit}
+#dsr:empty{display:none}
+#dsr{margin-top:10px;border-top:1px solid var(--ln);padding-top:4px}
+.sgroup{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--s);padding:12px 4px 6px}
+.sres{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer}
+.sres:hover{background:var(--sf2)}
+.dstat{display:flex;gap:14px;align-items:flex-start}
+.dico{width:40px;height:40px;border-radius:12px;background:rgba(94,240,184,.1);color:var(--m);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.dval{font-size:24px;font-weight:800;margin:2px 0}
+.drow{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--ln);cursor:pointer}
+.drow:last-child{border-bottom:0}
+.drow-main{flex:1;min-width:0}
+.pill.urg{border-color:var(--m);color:var(--m)}
+body.light .pill.urg{color:var(--mt)}
+.rolebar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.rolebar b{display:block;font-size:26px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
 </head>
 <body>
@@ -174,20 +174,15 @@ body{font-size:15px;line-height:1.55}
 <div id="login" class="center">
   <div class="auth">
     <div class="brand"><div class="logo">S</div>Soveris</div>
-    <div class="seg"><button id="tLogin" class="on" onclick="setMode('login')">Log in</button><button id="tSign" onclick="setMode('signup')">Sign up</button></div>
-    <button class="btn ghost gbtn" onclick="googleLogin()"><b style="color:#4285f4">G</b> Continue with Google</button>
-    <div class="or">or use your Gmail and password</div>
-    <div id="nameW" class="hidden"><label>Full name</label><input class="in" id="name" placeholder="Your name" autocomplete="name"></div>
-    <label>Gmail address</label>
-    <input class="in" id="email" type="email" placeholder="you@gmail.com" autocomplete="username">
-    <label>Password</label><div class="pwb"><input class="in" id="pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')auth()"><button type="button" class="eye" onclick="togglePw('pass',this)" aria-label="Show password"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M3 3l18 18"/></svg></button></div>
-    <div id="signW" class="hidden">
-      <label>Confirm password</label><div class="pwb"><input class="in" id="pass2" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')auth()"><button type="button" class="eye" onclick="togglePw('pass2',this)" aria-label="Show password"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M3 3l18 18"/></svg></button></div>
-      <div class="two"><div><label>Birthday</label><input class="in" id="s_birthday" type="date"></div><div><label>Phone number</label><input class="in" id="s_phone" type="tel" placeholder="+63 9XX XXX XXXX"></div></div>
-      <label>Home address</label><input class="in" id="s_address" autocomplete="street-address">
-      <div class="two"><div><label>Religion</label><input class="in" id="s_religion"></div><div><label>Emergency contact</label><input class="in" id="s_emergency_contact" placeholder="Name and number"></div></div>
-      <label class="chk"><input type="checkbox" id="agree"> I agree that Soveris may store these details for membership records. Only I and the admins can see them.</label>
+    <div class="seg">
+      <button id="tLogin" class="on" onclick="setMode('login')">Log in</button>
+      <button id="tSign" onclick="setMode('signup')">Sign up</button>
     </div>
+    <div id="nameW" class="hidden"><label>Full name</label><input class="in" id="name" placeholder="Your name"></div>
+    <label>Email</label>
+    <input class="in" id="email" type="email" autocomplete="username">
+    <label>Password</label>
+    <input class="in" id="pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')auth()">
     <button id="authBtn" class="btn" style="width:100%;margin-top:20px" onclick="auth()">Log in</button>
     <div id="err" class="err"></div>
   </div>
@@ -204,7 +199,7 @@ body{font-size:15px;line-height:1.55}
       <button class="btn ghost" onclick="logout()">⎋ &nbsp;Log out</button>
     </div>
   </aside>
-  <main class="main"><div class="gsearch"><span class="gico">⌕</span><input class="in" id="gq" placeholder="Search missions, library, courses, forum and members…" oninput="doSearch(this.value)" autocomplete="off"><div id="dsr" class="gres"></div></div><div id="main"></div></main>
+  <main class="main" id="main"></main>
 </div>
 
 <div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()">
@@ -214,7 +209,7 @@ body{font-size:15px;line-height:1.55}
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SB_URL = "https://cexixseswrjpxcudqyto.supabase.co";
 const SB_KEY = "sb_publishable_glDCK71e5rXJMEtRH70J8Q_K8_ztQfP";
@@ -222,7 +217,7 @@ const sb = supabase.createClient(SB_URL, SB_KEY);
 
 let me = null, isAdmin = false, cur = "dashboard", mode = "login", MS = [], LIB_F = "All", openTopic = null;
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"'`]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;","`":"&#96;"}[c]));
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt = d => d ? new Date(d.length === 10 ? d + "T00:00" : d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "—";
 const initials = n => (n || "?").split(" ").map(x => x[0]).join("").slice(0,2);
 const stat = (i,l,v) => `<div class="card stat"><div class="dot">${i}</div><div><div class="lbl">${l}</div><div class="val">${v}</div></div></div>`;
@@ -274,112 +269,33 @@ async function delRow(table, id){
 }
 
 // ---------- Sign in, sign up, session ----------
-const GMAIL = /^[a-z0-9][a-z0-9._+-]*@gmail\.com$/i;
-let fails = 0, lockUntil = 0;
-const INFO = ["birthday","phone","address","religion","emergency_contact"];
 function setMode(m){
   mode = m;
   $("tLogin").classList.toggle("on", m==="login");
   $("tSign").classList.toggle("on", m==="signup");
   $("nameW").classList.toggle("hidden", m==="login");
-  $("signW").classList.toggle("hidden", m==="login");
   $("authBtn").textContent = m==="login" ? "Log in" : "Create account";
-  $("pass").autocomplete = m==="login" ? "current-password" : "new-password";
   $("err").textContent = "";
 }
-function togglePw(id, b){
-  const i = $(id), show = i.type === "password";
-  i.type = show ? "text" : "password";
-  b.classList.toggle("on", show);
-  b.setAttribute("aria-label", show ? "Hide password" : "Show password");
-}
-const pwProblem = p => p.length < 10 ? "Use at least 10 characters." : (!/[a-z]/.test(p) || !/[A-Z]/.test(p) || !/\d/.test(p)) ? "Mix upper-case, lower-case and a number." : "";
-async function googleLogin(){
-  const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
-  if(error) $("err").textContent = error.message;
-}
 async function auth(){
-  const err = m => { $("err").textContent = m; };
-  if(Date.now() < lockUntil) return err("Too many attempts. Try again in " + Math.ceil((lockUntil - Date.now())/1000) + "s.");
-  const email = $("email").value.trim().toLowerCase(), password = $("pass").value;
-  if(!GMAIL.test(email)) return err("Please use your real Gmail address (name@gmail.com).");
-  if(!password) return err("Enter your password.");
-  err("");
+  const email = $("email").value.trim(), password = $("pass").value;
+  if(!email || !password){ $("err").textContent = "Enter your email and password."; return; }
+  $("err").textContent = "";
   if(mode === "login"){
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    if(error){
-      if(++fails >= 5){ lockUntil = Date.now() + 60000; fails = 0; }
-      return err(/confirm/i.test(error.message) ? "Please confirm your email first. Check your Gmail inbox." : "Incorrect email or password.");
-    }
-    fails = 0; return boot();
+    if(error){ $("err").textContent = error.message; return; }
+    return boot();
   }
-  const name = $("name").value.trim(), info = {};
-  INFO.forEach(k => info[k] = $("s_" + k).value.trim());
-  if(!name) return err("Enter your full name.");
-  const pp = pwProblem(password); if(pp) return err(pp);
-  if(password !== $("pass2").value) return err("Passwords do not match.");
-  if(!info.birthday || new Date(info.birthday) >= new Date()) return err("Enter a valid birthday.");
-  if(info.phone.replace(/\D/g,"").length < 7) return err("Enter a valid phone number.");
-  if(info.address.length < 5) return err("Enter your address.");
-  if(!$("agree").checked) return err("Please tick the agreement box.");
-  const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name, info }, emailRedirectTo: location.origin + location.pathname } });
-  if(error) return err(error.message);
-  if(!data.session) return err("Almost done! Open your Gmail inbox and confirm your account, then log in.");
+  const name = $("name").value.trim() || email.split("@")[0];
+  const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name } } });
+  if(error){ $("err").textContent = error.message; return; }
+  if(!data.session){ $("err").textContent = "Account created. Check your email to confirm it, then log in."; return; }
   boot();
-}
-const PRIV = [["birthday","Birthday","date"],["phone","Phone number","tel"],["address","Home address","text"],["religion","Religion","text"],["emergency_contact","Emergency contact (name and number)","text"]];
-async function syncInfo(u){
-  const { data, error } = await sb.from("member_private").select("id").eq("id", u.id).maybeSingle();
-  if(error || data) return;
-  const i = u.user_metadata?.info;
-  if(i && i.birthday && !(await sb.from("member_private").upsert({ id: u.id, ...i })).error) return;
-  setTimeout(() => editPrivate(true), 500);
-}
-async function editPrivate(first){
-  const { data } = await sb.from("member_private").select("*").eq("id", me.id).maybeSingle(), d = data || {};
-  openModal(first ? "Complete your member details" : "My details",
-    '<p class="muted">Only you and the admins can see these.</p>' +
-    PRIV.map(([k,l,t]) => `<label>${l}</label><input class="in" id="pv_${k}" type="${t}" value="${esc(d[k] || "")}">`).join("") +
-    `<div class="row end" style="border:0;margin-top:18px"><button class="btn ghost sm" onclick="closeModal()">Later</button><button class="btn sm" onclick="savePrivate()">Save</button></div>`);
-}
-async function savePrivate(){
-  const row = { id: me.id }; PRIV.forEach(([k]) => row[k] = $("pv_" + k).value.trim());
-  if(!row.birthday || !row.phone || !row.address) return alert("Birthday, phone and address are required.");
-  if(await run(sb.from("member_private").upsert(row))) closeModal();
-}
-async function viewDetails(id){
-  if(!isAdmin) return;
-  const [{ data: p }, { data: d }] = await Promise.all([sb.from("profiles").select("name").eq("id", id).single(), sb.from("member_private").select("*").eq("id", id).maybeSingle()]);
-  openModal(p?.name || "Member", d ? PRIV.map(([k,l]) => `<div class="row"><span class="muted">${l}</span><b style="text-align:right">${esc(d[k] || "—")}</b></div>`).join("") : '<div class="empty">This member has not filled in their details yet.</div>');
-}
-function deleteAccount(){
-  openModal("Delete your account?", `
-    <div class="warn"><b>⚠ This is permanent and cannot be undone.</b>
-      <p>Deleting your account will erase:</p>
-      <ul><li>Your profile, photo and private details (birthday, phone, address, religion, emergency contact)</li>
-      <li>Your messages, forum topics, replies and contact requests</li>
-      <li>Your time logs, notifications and mission history (missions you took become open again)</li></ul>
-      <p>You will be signed out right away and would need to sign up again to rejoin.</p></div>
-    <label>Type <b>DELETE</b> to confirm</label><input class="in" id="delConfirm" autocomplete="off" oninput="$('delGo').disabled = this.value.trim() !== 'DELETE'">
-    <div class="row end" style="border:0;margin-top:18px"><button class="btn ghost sm" onclick="closeModal()">Cancel</button><button class="btn dng sm" id="delGo" disabled onclick="confirmDelete()">Delete everything</button></div>`);
-}
-async function confirmDelete(){
-  $("delGo").disabled = true; $("delGo").textContent = "Deleting…";
-  try {
-    const { data: files } = await sb.storage.from("avatars").list(me.id);
-    if(files && files.length) await sb.storage.from("avatars").remove(files.map(f => `${me.id}/${f.name}`));
-  } catch(e) {}
-  const { error } = await sb.rpc("delete_my_account");
-  if(error){ alert("Could not delete your account: " + error.message); $("delGo").disabled = false; $("delGo").textContent = "Delete everything"; return; }
-  await sb.auth.signOut();
-  alert("Your account and data have been deleted.");
-  location.reload();
 }
 async function logout(){ await sb.auth.signOut(); location.reload(); }
 async function boot(){
   const { data: { session } } = await sb.auth.getSession();
   if(!session) return;
-  if(!GMAIL.test(session.user.email || "")){ await sb.auth.signOut(); $("err").textContent = "Only Gmail accounts can use Soveris."; return; }
   const { data, error } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
   if(error || !data){ $("err").textContent = "Could not load your profile: " + (error?.message || "not found"); return; }
   me = data;
@@ -389,7 +305,6 @@ async function boot(){
   buildNav();
   refreshMe();
   go("dashboard");
-  syncInfo(session.user);
 }
 
 // ---------- Navigation ----------
@@ -559,97 +474,6 @@ async function takeMission(id){
 }
 
 // ---------- Dashboard ----------
-async function dashboard(){
-  const now = new Date(), today = now.toISOString().slice(0,10);
-  const [ms, open, ev, topics, ps, clockedIn] = await Promise.all([
-    sb.from("missions").select("*").order("due_date"),
-    openLog(),
-    sb.from("events").select("*").gte("event_date", today).order("event_date").limit(4),
-    sb.from("forum_topics").select("id,title,created_at,profiles(name)").order("created_at", {ascending:false}).limit(3),
-    sb.from("profiles").select("id,name,role,position,created_at").order("created_at", {ascending:false}),
-    sb.from("time_logs").select("id").is("clock_out", null)
-  ]);
-  const all = ms.data || [];
-  MS = all;
-  const openM = all.filter(m => !m.taken_by);
-  const mine = all.filter(m => m.taken_by === me.id);
-  const takenAll = all.filter(m => m.taken_by);
-  const profiles = ps.data || [];
-  const hour = now.getHours();
-  const greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  const header = `
-  <div class="top">
-    <div><h1>${greet}, ${esc(me.name.split(" ")[0])}</h1><p>${now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})} · <span id="clk">${now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})}</span></p></div>
-    <div class="row" style="border:0;padding:0;gap:8px;justify-content:flex-end">
-      ${isAdmin ? `<button class="btn ghost sm" onclick="go('members')">Manage roles</button><button class="btn ghost sm" onclick="go('missions')">Post mission</button>` : ""}
-      <button class="btn ${open ? 'ghost' : ''}" onclick="clock()">${open ? 'Time out' : 'Time in'}</button>
-    </div>
-  </div>`;
-  const forumRows = (topics.data || []).map(t => `
-    <div class="row" style="cursor:pointer" onclick="openTopic=${t.id};go('forum')">
-      <div style="min-width:0"><b>${esc(t.title)}</b><div class="muted">by ${esc(t.profiles?.name || "Member")} · ${fmt(t.created_at)}</div></div>
-    </div>`).join("") || '<div class="empty">No forum posts yet.</div>';
-  const eventRows = (ev.data || []).map(e => `
-    <div class="row"><div><b>${esc(e.title)}</b><div class="muted">${fmt(e.event_date)}</div></div><span class="pill">${esc(e.kind)}</span></div>`).join("")
-    || '<div class="empty">No upcoming events.</div>';
-
-  if(!isAdmin){
-    const pct = all.length ? Math.round(mine.length / all.length * 100) : 0;
-    return header + searchBox() + `
-    <div class="grid g4">
-      ${stat("⚑","Open missions", openM.length)}
-      ${stat("✓","Missions taken", mine.length)}
-      ${stat("%","My progress", pct + "%")}
-      ${stat("⏱","Clocked in", open ? "Yes" : "No")}
-    </div>
-    <div class="grid g2 gap">
-      <div class="card"><div class="sec"><h2>Nearest deadlines</h2><button class="btn ghost sm" onclick="go('missions')">All missions</button></div>
-        ${openM.slice(0,4).map(missionRow).join("") || '<div class="empty">No open missions. Check back soon.</div>'}</div>
-      <div class="card"><div class="sec"><h2>Latest forum posts</h2><button class="btn ghost sm" onclick="go('forum')">Forum</button></div>${forumRows}</div>
-    </div>
-    <div class="grid g2 gap">
-      <div class="card"><div class="sec"><h2>Upcoming</h2><button class="btn ghost sm" onclick="go('calendar')">Calendar</button></div>${eventRows}</div>
-      <div class="card"><div class="sec"><h2>Quick actions</h2></div>
-        <div class="grid g2" style="gap:10px">
-          <button class="btn ghost" onclick="go('missions')">Take a mission</button>
-          <button class="btn ghost" onclick="go('messages')">Messages</button>
-          <button class="btn ghost" onclick="go('library')">Open library</button>
-          <button class="btn ghost" onclick="go('profile')">Edit my profile</button>
-        </div></div>
-    </div>`;
-  }
-
-  const count = r => profiles.filter(p => p.role === r).length;
-  const attention = openM.filter(m => new Date(m.due_date + "T23:59:59") - now < 3*864e5).slice(0,5);
-  const signups = ps.error ? '<div class="empty">Run the created_at step in Supabase to see sign-up dates.</div>'
-    : (profiles.slice(0,5).map(p => `
-      <div class="row"><div><b>${esc(p.name)}</b><div class="muted">${esc(p.position || "Member")} · joined ${fmt((p.created_at || "").slice(0,10))}</div></div>
-      <span class="pill ${p.role === 'admin' ? 'm' : ''}">${esc(p.role)}</span></div>`).join("") || '<div class="empty">No members yet.</div>');
-  return header + searchBox() + `
-  <div class="grid g4">
-    ${stat("👥","Members", profiles.length)}
-    ${stat("⚑","Open missions", openM.length)}
-    ${stat("✓","Taken", takenAll.length)}
-    ${stat("⏱","Clocked in now", (clockedIn.data || []).length)}
-  </div>
-  <div class="grid g2 gap">
-    <div class="card"><div class="sec"><h2>My missions</h2><button class="btn ghost sm" onclick="go('missions')">Missions</button></div>
-      ${mine.map(missionRow).join("") || '<div class="empty">You have not taken any missions yet.</div>'}</div>
-    <div class="card"><div class="sec"><h2>Needs attention</h2></div>
-      ${attention.map(missionRow).join("") || '<div class="empty">No open missions due in the next 3 days.</div>'}</div>
-  </div>
-  <div class="grid g2 gap">
-    <div class="card"><div class="sec"><h2>Recent sign-ups</h2><button class="btn ghost sm" onclick="go('members')">All members</button></div>${signups}</div>
-    <div class="card"><div class="sec"><h2>Roles</h2></div>
-      <div class="row"><span>Members</span><b>${count("member")}</b></div>
-      <div class="row"><span>Officers</span><b>${count("officer")}</b></div>
-      <div class="row"><span>Admins</span><b>${count("admin")}</b></div></div>
-  </div>
-  <div class="grid g2 gap">
-    <div class="card"><div class="sec"><h2>Upcoming</h2><button class="btn ghost sm" onclick="go('calendar')">Calendar</button></div>${eventRows}</div>
-    <div class="card"><div class="sec"><h2>Latest forum posts</h2><button class="btn ghost sm" onclick="go('forum')">Forum</button></div>${forumRows}</div>
-  </div>`;
-}
 
 // ---------- Profile (missions now come from missions.taken_by) ----------
 
@@ -657,12 +481,27 @@ async function dashboard(){
 async function aboutView(){
   const { data } = await sb.from("site_content").select("value").eq("key", "about").maybeSingle();
   ABOUT = data?.value || "";
+  const list = items => `<ul class="goal-list">${items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`;
   return `
-  <div class="top"><div><h1>About Us</h1><p>The story of Soveris.</p></div>
-    ${isAdmin ? '<button class="btn sm" onclick="aboutForm()">Edit</button>' : ''}</div>
-  <div class="card" style="min-height:320px">${ABOUT
-    ? `<p class="desc" style="margin:0">${esc(ABOUT)}</p>`
-    : (isAdmin ? '<div class="empty">Nothing here yet. Click Edit to write About Us.</div>' : '')}</div>`;
+  <div class="top"><div><h1>About Us</h1><p>Who we are and what we are building.</p></div>
+    ${isAdmin ? '<button class="btn sm" onclick="aboutForm()">Edit additional text</button>' : ''}</div>
+  <div class="card goal">
+    <div class="goal-eyebrow">Official Goal Statement</div>
+    <h2 class="goal-title">The Goal of Soveris</h2>
+    <p class="goal-lead">The goal of Soveris is to develop strong, clear-minded, and responsible individuals who can lead themselves.</p>
+    <p class="desc" style="margin:0">Soveris exists to gather people who already have purpose and help them grow further through structured training, real challenges, and guided development. The focus is not only on knowledge, but on building the ability to think clearly, act with discipline, and take full responsibility for one's decisions and life.</p>
+  </div>
+  <div class="grid g2 gap">
+    <div class="card"><div class="sec"><h2>What Soveris aims to produce</h2></div>
+      <p class="muted" style="margin:0">Individuals who are:</p>
+      ${list(["Strong in body and mind", "Capable of making wise decisions", "Fully responsible for their actions", "Independent in thought and direction", "Grounded in integrity"])}</div>
+    <div class="card"><div class="sec"><h2>How the goal is achieved</h2></div>
+      <p class="muted" style="margin:0">Soveris works toward this goal by providing:</p>
+      ${list(["Structured training and courses", "Practical challenges that test discipline and decision-making", "A library of knowledge and guiding principles", "A clear system of growth and responsibility", "A community that values strength, clarity, and accountability"])}</div>
+  </div>
+  <div class="card gap goal-summary"><div class="sec"><h2>Summary</h2></div>
+    <p class="desc" style="margin:0">Soveris exists to turn purposeful individuals into strong, responsible, and independent people who can stand on their own and lead their own lives with clarity and integrity.</p></div>
+  ${ABOUT ? `<div class="card gap"><div class="sec"><h2>Additional information</h2></div><p class="desc" style="margin:0">${esc(ABOUT)}</p></div>` : ''}`;
 }
 function aboutForm(){
   openForm("Edit About Us", [{k:"text", label:"Content", type:"textarea", val:ABOUT}],
@@ -751,10 +590,7 @@ async function settingsView(){
       <div class="row" style="border:0;margin-top:20px"><div><b>Sign out</b><div class="muted">Log out of this device.</div></div>
         <button class="btn ghost sm" onclick="logout()">Log out</button></div>
     </div>
-  </div>
-  <div class="card danger gap"><div class="sec"><h2>Delete my account</h2></div>
-    <div class="row" style="border:0;padding:0"><div><b>Permanently delete my account and all my data</b><div class="muted">This cannot be undone.</div></div>
-      <button class="btn dng sm" onclick="deleteAccount()">Delete account</button></div></div>`;
+  </div>`;
 }
 async function saveSettings(){
   const ok = await run(sb.from("profiles").update({
@@ -905,15 +741,7 @@ async function updateBadges(){
 // ---------- Files: upload, download, links ----------
 let LIB = [], COURSES = [], pendingPhoto = null;
 const okLink = s => /^https?:\/\//.test(s);
-function safeFile(f, kind){
-  const max = kind === "img" ? 2e6 : 15e6;
-  if(f.size > max){ alert("File too large (max " + max/1e6 + " MB)."); return false; }
-  if(kind === "img" && !/^image\/(png|jpe?g|webp|gif)$/.test(f.type)){ alert("Please choose a PNG, JPG, WEBP or GIF image."); return false; }
-  if(/\.(exe|bat|cmd|sh|js|html?|svg|php|msi|scr|jar)$/i.test(f.name)){ alert("This file type is not allowed."); return false; }
-  return true;
-}
 async function uploadFile(file){
-  if(!safeFile(file,"doc")) return null;
   const path = `${Date.now()}-${file.name.replace(/[^\w.\-]/g, "_")}`;
   const { error } = await sb.storage.from("library").upload(path, file);
   if(error){ alert(error.message); return null; }
@@ -1079,12 +907,12 @@ async function membersView(){
   return `
   <div class="top"><div><h1>Members</h1><p>Set each member's position and role. Only you can change these.</p></div></div>
   <div class="card" style="overflow-x:auto"><table>
-    <thead><tr><th>Name</th><th>Email</th><th>Position</th><th>Role</th><th></th></tr></thead>
+    <thead><tr><th>Name</th><th>Email</th><th>Position</th><th>Role</th></tr></thead>
     <tbody>${(ps || []).map(p => `<tr>
       <td><b>${esc(p.name)}</b></td><td class="muted">${esc(emails[p.id] || "")}</td>
       <td><input class="in sm" value="${esc(p.position || "")}" onchange="setPosition('${p.id}',this.value)"></td>
       <td><select class="in sm" onchange="setRole('${p.id}',this.value)">
-        ${["member","officer","admin"].map(r => `<option value="${r}" ${p.role === r ? "selected" : ""}>${r}</option>`).join("")}</select></td><td><button class="btn ghost sm" onclick="viewDetails('${p.id}')">Details</button></td></tr>`).join("")}
+        ${["member","officer","admin"].map(r => `<option value="${r}" ${p.role === r ? "selected" : ""}>${r}</option>`).join("")}</select></td></tr>`).join("")}
     </tbody></table></div>`;
 }
 async function setPosition(id, position){
@@ -1093,8 +921,7 @@ async function setPosition(id, position){
 
 // ---------- Profile (opened by clicking your name at the top-left) ----------
 async function uploadAvatar(file){
-  if(!safeFile(file,"img")) return null;
-  const ext = {"image/png":"png","image/webp":"webp","image/gif":"gif"}[file.type] || "jpg";
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
   const path = `${me.id}/avatar.${ext}`;
   const { error } = await sb.storage.from("avatars").upload(path, file, {upsert: true, contentType: file.type});
   if(error){ alert(error.message); return null; }
@@ -1136,7 +963,7 @@ async function profileView(){
   const hrs = lg.reduce((s,l) => l.clock_out ? s + (new Date(l.clock_out) - new Date(l.clock_in))/36e5 : s, 0);
   return `
   <div class="top"><div><h1>My Profile</h1><p>Your details, missions and time log.</p></div>
-    <span style="display:flex;gap:8px"><button class="btn ghost sm" onclick="editPrivate()">My details</button><button class="btn ghost sm" onclick="editProfile()">Edit profile</button></span></div>
+    <button class="btn ghost sm" onclick="editProfile()">Edit profile</button></div>
   <div class="grid g3">
     <div class="card">
       <div class="row" style="border:0;padding:0;justify-content:flex-start;gap:16px">${av(me, 64)}
@@ -1180,8 +1007,12 @@ function buildNav(){
 }
 
 // ---------- Search ----------
-const searchBox = () => "";
-let searchT = null;
+const searchBox = () => `
+  <div class="card searchcard">
+    <div class="searchbar"><span class="sicon">⌕</span>
+      <input class="searchin" id="gq" placeholder="Search missions, library, courses and forum" oninput="doSearch(this.value)" autocomplete="off"></div>
+    <div id="dsr"></div>
+  </div>`;
 function doSearch(q){
   clearTimeout(searchT);
   searchT = setTimeout(async () => {
@@ -1189,21 +1020,23 @@ function doSearch(q){
     const box = $("dsr"); if(!box) return;
     if(q.length < 2){ box.innerHTML = ""; return; }
     const like = `%${q}%`;
-    const [m, l, c, f, p] = await Promise.all([
+    const [m, l, c, f] = await Promise.all([
       sb.from("missions").select("id,title,rank").ilike("title", like).limit(5),
       sb.from("library_items").select("id,title,category").ilike("title", like).limit(5),
       sb.from("courses").select("id,title").ilike("title", like).limit(5),
-      sb.from("forum_topics").select("id,title").ilike("title", like).limit(5),
-      sb.from("profiles").select("id,name,position").ilike("name", like).limit(5)
+      sb.from("forum_topics").select("id,title").ilike("title", like).limit(5)
     ]);
-    const section = (name, rows, fn) => rows && rows.length ? `<div class="navg">${name}</div>` + rows.map(fn).join("") : "";
-    const html = section("Missions", m.data, x => `<div class="row" style="cursor:pointer" onclick="go('missions')"><b>${esc(x.title)}</b><span class="rank">${esc(x.rank)}</span></div>`)
-      + section("Library", l.data, x => `<div class="row" style="cursor:pointer" onclick="go('library')"><b>${esc(x.title)}</b><span class="muted">${esc(x.category)}</span></div>`)
-      + section("Courses", c.data, x => `<div class="row" style="cursor:pointer" onclick="go('courses')"><b>${esc(x.title)}</b></div>`)
-      + section("Forum", f.data, x => `<div class="row" style="cursor:pointer" onclick="openTopic=${x.id};go('forum')"><b>${esc(x.title)}</b></div>`);
-    box.innerHTML = (html + section("Members", p.data, x => `<div class="row" style="cursor:pointer" onclick="go('contacts')"><b>${esc(x.name)}</b><span class="muted">${esc(x.position || "Member")}</span></div>`)) || '<div class="empty">No results.</div>';
+    const group = (name, rows, fn) => rows && rows.length
+      ? `<div class="sgroup">${name}</div>` + rows.map(fn).join("") : "";
+    const html = group("Missions", m.data, x => `<div class="sres" onclick="go('missions')"><b>${esc(x.title)}</b><span class="rank">${esc(x.rank)}</span></div>`)
+      + group("Library", l.data, x => `<div class="sres" onclick="go('library')"><b>${esc(x.title)}</b><span class="muted">${esc(x.category)}</span></div>`)
+      + group("Courses", c.data, x => `<div class="sres" onclick="go('courses')"><b>${esc(x.title)}</b></div>`)
+      + group("Forum", f.data, x => `<div class="sres" onclick="openTopic=${x.id};go('forum')"><b>${esc(x.title)}</b></div>`);
+    box.innerHTML = html || '<div class="empty">No results found.</div>';
   }, 300);
 }
+
+let searchT = null;
 // Filter cards in place (no page redraw, so typing is not interrupted)
 function filterCards(q, cls){
   q = q.trim().toLowerCase();
@@ -1269,7 +1102,7 @@ async function coursesView(){
   return `
   <div class="top"><div><h1>Courses</h1><p>Watch the video or download the course material.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <input class="in" style="max-width:240px" placeholder="Search courses..." oninput="filterCards(this.value,'fitem')">
+      
       ${isAdmin ? '<button class="btn sm" onclick="courseForm()">+ New course</button>' : ''}</div></div>
   <div class="chips">${cats.map(c => `<span class="chip ${c === COU_F ? 'on' : ''}" onclick="COU_F=this.textContent;render()">${esc(c)}</span>`).join("")}</div>
   <div class="grid g4">${shown.length ? shown.map(c => `
@@ -1314,7 +1147,7 @@ async function libraryView(){
   return `
   <div class="top"><div><h1>Library</h1><p>Templates, guides and policies. Click a file to download it.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <input class="in" style="max-width:240px" placeholder="Search library..." oninput="filterCards(this.value,'fitem')">
+      
       ${isAdmin ? '<button class="btn sm" onclick="libForm()">+ Add document</button>' : ''}</div></div>
   <div class="chips">${cats.map(c => `<span class="chip ${c === LIB_F ? 'on' : ''}" onclick="LIB_F=this.textContent;render()">${esc(c)}</span>`).join("")}</div>
   <div class="grid g2">${shown.length ? shown.map(x => `
@@ -1402,10 +1235,114 @@ async function requestsView(){
     </div>`).join("") : '<div class="empty">No requests yet.</div>'}</div>`;
 }
 
+async function dashboard(){
+  const now = new Date(), today = now.toISOString().slice(0,10);
+  const [ms, open, ev, topics, ps, clockedIn] = await Promise.all([
+    sb.from("missions").select("*").order("due_date"),
+    openLog(),
+    sb.from("events").select("*").gte("event_date", today).order("event_date").limit(4),
+    sb.from("forum_topics").select("id,title,created_at,profiles(name)").order("created_at", {ascending:false}).limit(3),
+    sb.from("profiles").select("id,name,role,position,created_at").order("created_at", {ascending:false}),
+    sb.from("time_logs").select("id").is("clock_out", null)
+  ]);
+  const all = ms.data || [];
+  MS = all;
+  const openM = all.filter(m => !m.taken_by);
+  const mine = all.filter(m => m.taken_by === me.id);
+  const takenAll = all.filter(m => m.taken_by);
+  const profiles = ps.data || [];
+  const hour = now.getHours();
+  const greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const urgent = d => new Date(d + "T23:59:59") - now < 3*864e5;
+
+  const hero = `
+  <div class="dhero">
+    <div>
+      <div class="dkicker">${isAdmin ? "Admin overview" : "Your dashboard"}</div>
+      <h1 class="dgreet">${greet}, ${esc(me.name.split(" ")[0])}</h1>
+      <div class="muted">${now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})} · <span id="clk">${now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})}</span></div>
+    </div>
+    <div class="dactions">
+      ${isAdmin ? `<button class="btn ghost sm" onclick="go('requests')">Requests</button>
+        <button class="btn ghost sm" onclick="go('members')">Manage roles</button>
+        <button class="btn ghost sm" onclick="go('missions')">Post mission</button>` : ""}
+      <button class="btn ${open ? 'ghost' : ''}" onclick="clock()">${open ? 'Time out' : 'Time in'}</button>
+    </div>
+  </div>`;
+  const stat2 = (label, value, hint, icon) => `
+    <div class="card dstat"><span class="dico">${icon}</span>
+      <div><div class="lbl">${label}</div><div class="dval">${value}</div><div class="muted">${hint}</div></div></div>`;
+  const missionRow = m => `
+    <div class="drow" onclick="showMission(${m.id})">
+      <span class="rank">${esc(m.rank)}</span>
+      <div class="drow-main"><b>${esc(m.title)}</b><div class="muted">${esc(m.category || "General")} · Due ${fmt(m.due_date)}</div></div>
+      <span class="pill ${urgent(m.due_date) ? 'urg' : ''}">${timeLeft(m.due_date)}</span></div>`;
+  const forumRows = (topics.data || []).map(t => `
+    <div class="drow" onclick="openTopic=${t.id};go('forum')">
+      <div class="drow-main"><b>${esc(t.title)}</b><div class="muted">by ${esc(t.profiles?.name || "Member")} · ${fmt(t.created_at)}</div></div></div>`).join("")
+    || '<div class="empty">No forum posts yet.</div>';
+  const eventRows = (ev.data || []).map(e => `
+    <div class="drow"><div class="drow-main"><b>${esc(e.title)}</b><div class="muted">${fmt(e.event_date)}</div></div>
+      <span class="pill">${esc(e.kind)}</span></div>`).join("")
+    || '<div class="empty">No upcoming events.</div>';
+
+  if(!isAdmin){
+    const pct = all.length ? Math.round(mine.length / all.length * 100) : 0;
+    return hero + searchBox() + `
+    <div class="grid g4">
+      ${stat2("Open missions", openM.length, "Ready to take", "⚑")}
+      ${stat2("My missions", mine.length, "Taken by you", "✓")}
+      ${stat2("Progress", pct + "%", "Of all missions", "%")}
+      ${stat2("Attendance", open ? "On the clock" : "Off the clock", open ? "Since " + time(open.clock_in) : "Press Time in to start", "⏱")}
+    </div>
+    <div class="grid g2 gap">
+      <div class="card"><div class="sec"><h2>Missions for you</h2><button class="btn ghost sm" onclick="go('missions')">View all</button></div>
+        ${openM.slice(0,4).map(missionRow).join("") || '<div class="empty">No open missions. Check back soon.</div>'}</div>
+      <div class="card"><div class="sec"><h2>Latest forum posts</h2><button class="btn ghost sm" onclick="go('forum')">Forum</button></div>${forumRows}</div>
+    </div>
+    <div class="grid g2 gap">
+      <div class="card"><div class="sec"><h2>Upcoming</h2><button class="btn ghost sm" onclick="go('calendar')">Calendar</button></div>${eventRows}</div>
+      <div class="card"><div class="sec"><h2>Quick actions</h2></div>
+        <div class="qa">
+          <button class="btn ghost" onclick="go('missions')">Take a mission</button>
+          <button class="btn ghost" onclick="go('messages')">Messages</button>
+          <button class="btn ghost" onclick="go('library')">Open library</button>
+          <button class="btn ghost" onclick="go('profile')">Edit my profile</button>
+        </div></div>
+    </div>`;
+  }
+
+  const count = r => profiles.filter(p => p.role === r).length;
+  const attention = openM.filter(m => urgent(m.due_date)).slice(0,5);
+  const signups = ps.error ? '<div class="empty">Run the created_at step in Supabase to see sign-up dates.</div>'
+    : (profiles.slice(0,5).map(p => `
+      <div class="drow"><div class="drow-main"><b>${esc(p.name)}</b><div class="muted">${esc(p.position || "Member")} · joined ${fmt((p.created_at || "").slice(0,10))}</div></div>
+      <span class="pill ${p.role === 'admin' ? 'm' : ''}">${esc(p.role)}</span></div>`).join("") || '<div class="empty">No members yet.</div>');
+  return hero + searchBox() + `
+  <div class="grid g4">
+    ${stat2("Members", profiles.length, "Signed up", "◎")}
+    ${stat2("Open missions", openM.length, "Available to take", "⚑")}
+    ${stat2("Taken", takenAll.length, "Missions with a taker", "✓")}
+    ${stat2("Clocked in", (clockedIn.data || []).length, "Right now", "⏱")}
+  </div>
+  <div class="grid g2 gap">
+    <div class="card"><div class="sec"><h2>Needs attention</h2><button class="btn ghost sm" onclick="go('missions')">Missions</button></div>
+      ${attention.map(missionRow).join("") || '<div class="empty">Nothing due in the next 3 days.</div>'}</div>
+    <div class="card"><div class="sec"><h2>My missions</h2><button class="btn ghost sm" onclick="go('missions')">Missions</button></div>
+      ${mine.map(missionRow).join("") || '<div class="empty">You have not taken any missions yet.</div>'}</div>
+  </div>
+  <div class="grid g3 gap">
+    <div class="card"><div class="sec"><h2>Roles</h2><button class="btn ghost sm" onclick="go('members')">Manage</button></div>
+      <div class="rolebar">
+        <div><b>${count("member")}</b><span class="muted">Members</span></div>
+        <div><b>${count("officer")}</b><span class="muted">Officers</span></div>
+        <div><b>${count("admin")}</b><span class="muted">Admins</span></div></div></div>
+    <div class="card"><div class="sec"><h2>Recent sign-ups</h2><button class="btn ghost sm" onclick="go('members')">All</button></div>${signups}</div>
+    <div class="card"><div class="sec"><h2>Upcoming</h2><button class="btn ghost sm" onclick="go('calendar')">Calendar</button></div>${eventRows}</div>
+  </div>
+  <div class="card gap"><div class="sec"><h2>Latest forum posts</h2><button class="btn ghost sm" onclick="go('forum')">Forum</button></div>${forumRows}</div>`;
+}
 // ---------- Start ----------
-document.addEventListener("click", e => { const r = $("dsr"); if(!r) return; if(!e.target.closest(".gsearch") || e.target.closest("#dsr .row")) setTimeout(() => { r.innerHTML = ""; if(e.target.closest("#dsr .row")) $("gq").value = ""; }, 0); });
-let idleT; const bump = () => { clearTimeout(idleT); if(me) idleT = setTimeout(logout, 30*60000); };
-["click","keydown","mousemove","touchstart"].forEach(ev => addEventListener(ev, bump, { passive: true }));
 applyTheme();
 sb.auth.onAuthStateChange((event, session) => { if(session) startLive(); });
 setMode("login");
