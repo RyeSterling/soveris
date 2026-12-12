@@ -1536,9 +1536,9 @@ async function auditView(){
 function toggleSide(){ document.body.classList.toggle("navopen"); }
 // ---------- Start ----------
 applyTheme();
-sb.auth.onAuthStateChange(async (event, session) => {
+sb.auth.onAuthStateChange((event, session) => {
   if(!session) return;
-  if(event === "SIGNED_IN") await sb.rpc("record_login");
+  if(event === "SIGNED_IN") setTimeout(() => sb.rpc("record_login"), 0);
   startLive();
 });
 setMode("login");
