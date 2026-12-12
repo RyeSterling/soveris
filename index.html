@@ -237,6 +237,58 @@ h1{letter-spacing:-.02em;font-weight:700}
 .step-name{font-size:12px;color:var(--s)}
 .rankcard{display:flex;align-items:center;gap:14px}
 .rankbig{width:52px;height:52px;font-size:20px;border-radius:14px}
+
+/* ===== v6: design refresh (based on the Dovetail references) ===== */
+:root{--grid:rgba(148,163,184,.055)}
+body{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:56px 56px;background-attachment:fixed}
+.card{position:relative;border-radius:20px}
+h1{font-size:34px;font-weight:800;letter-spacing:-.03em}
+.top p{font-size:15px}
+.btn{border-radius:999px;padding:11px 20px}
+.btn.sm{padding:8px 16px}
+.in{border-radius:12px}
+.nav{border-radius:999px;padding:10px 14px}
+.nav.on::before{display:none}
+.nav.on{box-shadow:inset 3px 0 0 var(--m)}
+.card.off{opacity:.45;border-style:dashed}
+.edbar{position:absolute;top:14px;right:16px;display:flex;gap:12px}
+body.light{--grid:rgba(10,10,18,.045);--c:#f6f7f9;--s:#5b6472;--m:#0a0a12;--mt:#0a0a12;--sf:#ffffff;--sf2:rgba(10,10,18,.05);--ln:rgba(10,10,18,.09);--t:#0a0a12}
+body.light .btn{background:#0a0a12;color:#ffffff}
+body.light .btn.ghost,body.light .btn.outline{background:transparent;color:var(--t)}
+body.light .chip.on{background:#0a0a12;color:#fff;border-color:#0a0a12}
+body.light .pill.m{background:rgba(10,10,18,.06);color:#0a0a12;border-color:rgba(10,10,18,.15)}
+body.light .rank,body.light .avatar{background:#0a0a12;color:#ffffff}
+body.light .side,body.light .mcard,body.light .in,body.light .day,body.light .searchbar{background:#ffffff}
+body.light .card{box-shadow:none}
+body.light .dhero{background:#ffffff}
+body.light .bub.me{background:#0a0a12;color:#ffffff}
+body.light .node{border-color:#0a0a12;color:#0a0a12}
+body.light .dico{background:rgba(10,10,18,.06);color:#0a0a12}
+body.light .ic-badge{color:#0a0a12;border-color:rgba(10,10,18,.2)}
+body.light .mission.mine{border-color:#0a0a12}
+
+/* Messenger layout */
+.msgs{display:grid;grid-template-columns:300px 1fr 270px;height:calc(100vh - 210px);min-height:520px;border:1px solid var(--ln);border-radius:22px;overflow:hidden;background:var(--sf)}
+.convlist{border-right:1px solid var(--ln);display:flex;flex-direction:column;min-height:0}
+.convhead{padding:14px;border-bottom:1px solid var(--ln)}
+.convhead .in{border-radius:999px}
+.convs{overflow-y:auto;flex:1}
+.conv{display:flex;gap:12px;padding:14px 16px;cursor:pointer;align-items:center;border-bottom:1px solid var(--ln)}
+.conv:hover,.conv.on{background:var(--sf2)}
+.rowb{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread{display:flex;flex-direction:column;min-height:0;min-width:0}
+.thead{padding:16px 22px;border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:12px}
+.tbody{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:10px}
+.bub{max-width:72%;padding:10px 14px;border-radius:18px;line-height:1.45;word-break:break-word;font-size:15px}
+.bub.me{align-self:flex-end;background:var(--m);color:var(--c);border-bottom-right-radius:6px}
+.bub.them{align-self:flex-start;background:var(--sf2);border-bottom-left-radius:6px}
+.bub small{display:block;font-size:11px;opacity:.65;margin-top:4px}
+.tfoot{padding:14px;border-top:1px solid var(--ln);display:flex;gap:10px;align-items:center}
+.tfoot .in{flex:1;border-radius:999px}
+.mprof{border-left:1px solid var(--ln);padding:26px 22px;overflow-y:auto;text-align:center}
+@media (max-width:1200px){.msgs{grid-template-columns:280px 1fr}.mprof{display:none}}
+@media (max-width:900px){.msgs{grid-template-columns:1fr;height:auto}.convs{max-height:36vh}.thread{min-height:60vh}}
 </style>
 </head>
 <body>
@@ -827,29 +879,6 @@ async function postReply(topicId, parentId){
 }
 
 // ---------- Messages (direct messages are private) ----------
-async function messagesView(){
-  const [msg, rd, pr] = await Promise.all([
-    sb.from("messages").select("*").order("created_at", {ascending:false}),
-    sb.from("message_reads").select("message_id").eq("user_id", me.id),
-    sb.from("profiles").select("id,name")
-  ]);
-  MSG = msg.data || [];
-  const read = new Set((rd.data || []).map(x => x.message_id));
-  const names = Object.fromEntries((pr.data || []).map(p => [p.id, p.name]));
-  const unread = MSG.filter(m => m.from_id !== me.id && !read.has(m.id)).length;
-  return `
-  <div class="top"><div><h1>Messages</h1>
-      <p>${unread ? `<span class="mint"><b>${unread}</b> unread</span>` : 'All caught up'} · Private messages are seen only by you and the other person.</p></div>
-    <button class="btn sm" onclick="composeForm()">+ New message</button></div>
-  ${MSG.length ? `<div class="card">${MSG.map(m => {
-    const mine = m.from_id === me.id, isNew = !mine && !read.has(m.id);
-    const who = mine ? `To ${m.to_id ? esc(names[m.to_id] || "Member") : 'everyone'}` : `From ${esc(names[m.from_id] || "Member")}`;
-    return `<div class="row" style="cursor:pointer" onclick="openMessage(${m.id})">
-      <div style="min-width:0"><b style="${isNew ? 'color:var(--m)' : ''}">${esc(m.subject)}</b>
-        <div class="muted">${who} · ${m.to_id ? 'Private' : 'Everyone'} · ${fmt(m.created_at.slice(0,10))}</div></div>
-      ${isNew ? '<span class="bdg">New</span>' : ''}</div>`;
-  }).join("")}</div>` : '<div class="card empty">No messages yet.</div>'}`;
-}
 async function sendMessage(){
   const subject = $("cSub").value.trim();
   if(!subject) return alert("Add a subject.");
@@ -1108,11 +1137,7 @@ const OFFICER_TITLES = [
   ["Strategist", "Assists in planning and supports long-term projects."],
   ["Recruiter",  "Handles new members, and welcomes and screens applicants."]
 ];
-const MEMBER_RANKS = [
-  ["Core Member", "Trusted and active member who can take responsibilities and sets a good example."],
-  ["Member",      "Regular active member who follows the values and training and takes part in activities."],
-  ["Trainee",     "New member under evaluation who must show discipline and responsibility while learning."]
-];
+const MEMBER_RANKS = RANKS.map(r => [r[0], r[0]]);
 const canAbort = m => m.taken_by === me.id && !!m.taken_at && (Date.now() - new Date(m.taken_at)) < 36e5;
 const until = d => {
   const ms = new Date(d) - new Date();
@@ -1337,36 +1362,6 @@ async function logout(){
 }
 
 // ---------- Introduction: the structure of Soveris ----------
-async function introView(){
-  const { data } = await sb.from("profiles").select("id,name,pillar,officer_title,member_rank");
-  const list = data || [];
-  const byPillar = Object.fromEntries(list.filter(p => p.pillar).map(p => [p.pillar, p]));
-  const founder = byPillar["Founder"];
-  const holder = h => h ? esc(h.name) : '<span class="muted">Vacant</span>';
-  return `
-  <div class="top"><div><h1>Introduction</h1><p>The structure of Soveris: the founder, the seven pillars, the officers and the member ranks.</p></div></div>
-  <div class="card founder-card">
-    <span class="ic-badge">Founder</span>
-    <div style="flex:1;min-width:0"><h2 class="gtitle">${founder ? esc(founder.name) : 'Vacant'}</h2>
-      <div class="muted">${esc(PILLARS[0].desc)}</div></div>
-  </div>
-  <div class="sec gap"><h2>The Seven Arcana</h2><span class="muted">One holder for each pillar</span></div>
-  <div class="grid g3">${PILLARS.slice(1).map(p => `
-    <div class="card pillar">
-      <div class="lbl">${esc(p.focus)}</div>
-      <h3>${esc(p.title)}</h3>
-      <div class="muted" style="line-height:1.6">${esc(p.desc)}</div>
-      <div class="pillar-holder">${holder(byPillar[p.key])}</div>
-    </div>`).join("")}</div>
-  <div class="sec gap"><h2>Officers</h2><span class="muted">Open to many members</span></div>
-  <div class="grid g3">${OFFICER_TITLES.map(([t, d]) => {
-    const hs = list.filter(p => p.officer_title === t);
-    return `<div class="card"><h3>${esc(t)}</h3><div class="muted" style="line-height:1.6">${esc(d)}</div>
-      <div class="pillar-holder">${hs.length ? hs.map(h => `<span class="pill">${esc(h.name)}</span>`).join(" ") : '<span class="muted">No one yet</span>'}</div></div>`;
-  }).join("")}</div>
-  <div class="sec gap"><h2>Member ranks</h2><span class="muted">Every member holds one rank</span></div>
-  <div class="grid g3">${MEMBER_RANKS.map(([t, d]) => `<div class="card"><h3>${esc(t)}</h3><div class="muted" style="line-height:1.6">${esc(d)}</div></div>`).join("")}</div>`;
-}
 
 // ---------- Profile: details and your own history ----------
 
@@ -1646,6 +1641,181 @@ function ranksView(){
   <div class="grid g4 gap">${RANKS.map((r,i) => `
     <div class="card rankcard"><span class="rank rankbig">${r[0]}</span>
       <div><b>Rank ${r[0]}</b><div class="muted">${i+1} of ${RANKS.length}</div></div></div>`).join("")}</div>`;
+}
+
+// ---------- Member rank: F to SSS ----------
+const MEMBER_RANK_LIST = RANKS.map(r => r[0]);
+
+// ---------- Messages: messenger-style conversations ----------
+let MSG_SEL = null, READS = new Set();
+const roleOf = p => p ? (p.pillar || p.officer_title || "Member") : "";
+const inThread = (m, key) => key === "all"
+  ? m.to_id === null
+  : (m.from_id === me.id && m.to_id === key) || (m.to_id === me.id && m.from_id === key);
+async function messagesView(){
+  const [msg, rd, pr] = await Promise.all([
+    sb.from("messages").select("*").order("created_at", {ascending: true}),
+    sb.from("message_reads").select("message_id").eq("user_id", me.id),
+    sb.from("profiles").select("id,name,photo_url,pillar,officer_title,member_rank,position,team,bio")
+  ]);
+  MSG = msg.data || [];
+  READS = new Set((rd.data || []).map(x => x.message_id));
+  const people = Object.fromEntries((pr.data || []).map(p => [p.id, p]));
+  const convs = new Map([["all", {key: "all", name: "Announcements", last: null, unread: 0}]]);
+  MSG.forEach(m => {
+    const key = m.to_id === null ? "all" : (m.from_id === me.id ? m.to_id : m.from_id);
+    if(!convs.has(key)) convs.set(key, {key, name: people[key]?.name || "Member", last: null, unread: 0});
+    const c = convs.get(key);
+    c.last = m;
+    if(m.from_id !== me.id && !READS.has(m.id)) c.unread++;
+  });
+  const list = [...convs.values()].sort((a,b) => (b.last?.created_at || "").localeCompare(a.last?.created_at || ""));
+  if(!MSG_SEL || !convs.has(MSG_SEL)) MSG_SEL = list[0].key;
+  const cur = convs.get(MSG_SEL);
+  const thread = MSG.filter(m => inThread(m, cur.key));
+  const p = cur.key === "all" ? null : people[cur.key];
+  const canSend = cur.key !== "all" || isAdmin;
+  return `
+  <div class="top"><div><h1>Messages</h1><p>Private conversations. Announcements are shared with everyone.</p></div>
+    <button class="btn sm" onclick="composeForm()">New message</button></div>
+  <div class="msgs">
+    <div class="convlist">
+      <div class="convhead"><input class="in" placeholder="Search conversations" oninput="filterCards(this.value,'conv')"></div>
+      <div class="convs">${list.map(c => {
+        const pp = c.key === "all" ? null : people[c.key];
+        return `<div class="conv ${c.key === cur.key ? 'on' : ''}" data-t="${esc(c.name.toLowerCase())}" onclick="openConv('${c.key}')">
+          ${c.key === "all" ? '<span class="avatar">◉</span>' : av(pp || {name: c.name}, 44)}
+          <div style="flex:1;min-width:0">
+            <div class="rowb"><b>${esc(c.name)}</b><span class="muted">${c.last ? time(c.last.created_at) : ""}</span></div>
+            <div class="muted trunc">${c.last ? esc(c.last.body) : "No messages yet"}</div>
+          </div>
+          ${c.unread ? `<span class="bdg">${c.unread > 9 ? "9+" : c.unread}</span>` : ""}
+        </div>`;
+      }).join("")}</div>
+    </div>
+    <div class="thread">
+      <div class="thead">
+        ${p ? av(p, 40) : '<span class="avatar" style="width:40px;height:40px">◉</span>'}
+        <div style="min-width:0"><b>${esc(cur.name)}</b><div class="muted">${p ? esc(roleOf(p)) : "Messages to everyone"}</div></div>
+      </div>
+      <div class="tbody">
+        ${thread.length ? thread.map(m => `<div class="bub ${m.from_id === me.id ? 'me' : 'them'}">${esc(m.body)}<small>${time(m.created_at)}</small></div>`).join("")
+          : '<div class="empty">No messages yet. Say hello.</div>'}
+      </div>
+      <div class="tfoot">
+        ${canSend
+          ? `<input class="in" id="chatIn" placeholder="${cur.key === 'all' ? 'Post an announcement' : 'Write a message'}" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn sm" onclick="sendChat()">Send</button>`
+          : '<div class="muted">Only admins can post announcements.</div>'}
+      </div>
+    </div>
+    <aside class="mprof">
+      ${p ? `${av(p, 84)}<h3 style="margin:14px 0 4px">${esc(p.name)}</h3><div class="muted">${esc(roleOf(p))}</div>
+        <div class="pill m" style="margin:12px 0">Rank ${esc(p.member_rank || "F")}</div>
+        <div style="text-align:left;margin-top:12px">${[["Position", p.position], ["Team", p.team]]
+          .map(([k,v]) => `<div class="row"><span class="muted">${k}</span><b>${esc(v || "—")}</b></div>`).join("")}</div>
+        ${p.bio ? `<p class="desc" style="text-align:left">${esc(p.bio)}</p>` : ""}`
+        : `<div class="avatar" style="width:84px;height:84px;margin:0 auto;font-size:28px">◉</div>
+           <h3 style="margin:14px 0 4px">Announcements</h3><div class="muted">Shared with every member.</div>`}
+    </aside>
+  </div>`;
+}
+async function openConv(key){
+  MSG_SEL = key;
+  const unread = MSG.filter(m => inThread(m, key) && m.from_id !== me.id && !READS.has(m.id));
+  if(unread.length){
+    await sb.from("message_reads").upsert(unread.map(m => ({message_id: m.id, user_id: me.id})));
+    unread.forEach(m => READS.add(m.id));
+  }
+  render();
+}
+async function sendChat(){
+  const box = $("chatIn");
+  const text = box ? box.value.trim() : "";
+  if(!text) return;
+  const to = MSG_SEL === "all" ? null : MSG_SEL;
+  const ok = await run(sb.from("messages").insert({from_id: me.id, to_id: to, subject: text.slice(0, 60), body: text}));
+  if(ok) render();
+}
+
+// ---------- Introduction: admin can edit, hide and add ----------
+let INTRO = {hidden: [], text: {}, officers: null};
+async function loadIntro(){
+  const { data } = await sb.from("site_content").select("value").eq("key", "intro").maybeSingle();
+  try{ INTRO = {...INTRO, ...JSON.parse(data?.value || "{}")}; }catch(e){}
+}
+async function saveIntro(){
+  const { error } = await sb.from("site_content").upsert({key: "intro", value: JSON.stringify(INTRO), updated_at: new Date().toISOString()});
+  if(error) alert(error.message);
+}
+const isShown = k => !INTRO.hidden.includes(k);
+const copyOf = (k, t, b) => INTRO.text[k] || {t, b};
+function editIntro(k, t0, b0){
+  const c = copyOf(k, t0, b0);
+  openForm("Edit text", [{k:"t", label:"Title", val:c.t}, {k:"b", label:"Text", type:"textarea", val:c.b}],
+    async v => { INTRO.text[k] = {t: v.t, b: v.b}; await saveIntro(); });
+}
+async function toggleIntro(k){
+  INTRO.hidden = isShown(k) ? [...INTRO.hidden, k] : INTRO.hidden.filter(x => x !== k);
+  await saveIntro();
+  render();
+}
+function addOfficerTitle(){
+  openForm("Add officer title", [{k:"t", label:"Title"}, {k:"b", label:"What this officer does", type:"textarea"}], async v => {
+    if(!v.t){ alert("Add a title."); return false; }
+    const list = INTRO.officers || OFFICER_TITLES.map(([t,d]) => ({t, d}));
+    INTRO.officers = [...list, {t: v.t, d: v.b}];
+    await saveIntro();
+  });
+}
+function introCard(k, t, b, inner){
+  if(!isAdmin && !isShown(k)) return "";
+  const bar = isAdmin
+    ? `<div class="edbar"><button class="linkbtn" onclick="editIntro('${k}', ${esc(JSON.stringify(t))}, ${esc(JSON.stringify(b))})">Edit</button>
+       <button class="linkbtn" onclick="toggleIntro('${k}')">${isShown(k) ? "Hide" : "Show"}</button></div>` : "";
+  return `<div class="card ${isShown(k) ? "" : "off"}">${bar}${inner}</div>`;
+}
+async function introView(){
+  await loadIntro();
+  const { data } = await sb.from("profiles").select("id,name,pillar,officer_title");
+  const list = data || [];
+  const byPillar = Object.fromEntries(list.filter(p => p.pillar).map(p => [p.pillar, p]));
+  const founder = byPillar["Founder"];
+  const holder = h => h ? esc(h.name) : '<span class="muted">Vacant</span>';
+  const fc = copyOf("founder", "Founder", PILLARS[0].desc);
+  const offs = INTRO.officers || OFFICER_TITLES.map(([t,d]) => ({t, d}));
+  const cards = [
+    introCard("founder", "Founder", PILLARS[0].desc, `
+      <span class="ic-badge">${esc(copyOf("founder", "Founder", "").t)}</span>
+      <h2 class="gtitle" style="margin-top:14px">${founder ? esc(founder.name) : "Vacant"}</h2>
+      <div class="muted" style="line-height:1.6">${esc(fc.b)}</div>`)
+  ].join("");
+  const pillars = PILLARS.slice(1).map(p => {
+    const c = copyOf("pillar:" + p.key, p.title, p.desc);
+    return introCard("pillar:" + p.key, p.title, p.desc, `
+      <div class="lbl">${esc(p.focus)}</div>
+      <h3>${esc(c.t)}</h3>
+      <div class="muted" style="line-height:1.6">${esc(c.b)}</div>
+      <div class="pillar-holder">${holder(byPillar[p.key])}</div>`);
+  }).join("");
+  const officers = offs.map(o => introCard("officer:" + o.t, o.t, o.d, `
+      <h3>${esc(o.t)}</h3>
+      <div class="muted" style="line-height:1.6">${esc(o.d)}</div>
+      <div class="pillar-holder">${list.filter(p => p.officer_title === o.t).map(h => `<span class="pill">${esc(h.name)}</span>`).join(" ") || '<span class="muted">No one yet</span>'}</div>`)).join("");
+  const rc = copyOf("ranks", "Member ranks", "Every member holds one rank, from F to SSS. Ranks rise through completed missions.");
+  const ranksCard = introCard("ranks", "Member ranks", "Every member holds one rank, from F to SSS. Ranks rise through completed missions.", `
+      <h3>${esc(rc.t)}</h3><div class="muted" style="line-height:1.6">${esc(rc.b)}</div>
+      <div class="ladder" style="padding:18px 0 0">${RANKS.map(r => `<div class="step"><div class="node">${r[0]}</div></div>`).join("")}</div>`);
+  return `
+  <div class="top"><div><h1>Introduction</h1><p>The structure of Soveris.</p></div>
+    ${isAdmin ? '<button class="btn sm" onclick="addOfficerTitle()">Add officer title</button>' : ""}</div>
+  ${cards}
+  <div class="sec gap"><h2>The Seven Arcana</h2><span class="muted">One holder for each pillar</span></div>
+  <div class="grid g3">${pillars}</div>
+  <div class="sec gap"><h2>Officers</h2><span class="muted">Open to many members</span></div>
+  <div class="grid g3">${officers}</div>
+  <div class="sec gap"><h2>Member ranks</h2></div>
+  <div class="grid g2">${ranksCard}</div>
+  ${!cards && !pillars && !officers && !ranksCard ? '<div class="card empty">Nothing to show.</div>' : ""}`;
 }
 
 // ---------- Start ----------
