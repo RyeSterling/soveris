@@ -333,7 +333,7 @@ function setMode(m){
   $("authBtn").textContent = m==="login" ? "Log in" : "Create account";
   $("err").textContent = "";
 }
-async function auth(){
+async function authInner(){
   const email = $("email").value.trim(), password = $("pass").value;
   if(!email || !password){ $("err").textContent = "Enter your email and password."; return; }
   $("err").textContent = "";
@@ -1534,6 +1534,18 @@ async function auditView(){
 }
 
 function toggleSide(){ document.body.classList.toggle("navopen"); }
+
+async function auth(){
+  $("err").textContent = "Signing in…";
+  const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error("Sign-in is taking too long. Check your internet connection, then try again.")), 12000));
+  try{
+    await Promise.race([authInner(), timeout]);
+    if($("err").textContent === "Signing in…") $("err").textContent = "";
+  }catch(e){
+    $("err").textContent = e.message || String(e);
+    console.error("Login error:", e);
+  }
+}
 // ---------- Start ----------
 applyTheme();
 sb.auth.onAuthStateChange((event, session) => {
