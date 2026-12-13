@@ -513,6 +513,39 @@ body.light table th{color:#8a6a2a}
 body.light td{border-color:rgba(201,162,75,.2)}
 body.light .histbox .row{border-color:rgba(201,162,75,.2)}
 body.light .pillar-holder{border-color:rgba(201,162,75,.25)}
+
+/* ===== v15: members directory, teams, chat status and themes, light mode balance ===== */
+.mcard{transition:border-color .2s ease,transform .2s ease}
+.mcard:hover{border-color:rgba(201,162,75,.6);transform:translateY(-2px)}
+.mhead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.mname{font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-weight:600;display:block}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tag{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid rgba(201,162,75,.45);color:#d4af5a}
+body.light .tag{color:#8a6a2a}
+.swatches{display:flex;gap:8px;align-items:center}
+.swatch{width:20px;height:20px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.swatch.on{box-shadow:0 0 0 2px #c9a24b}
+.sw-gold{background:linear-gradient(135deg,#e9cf85,#b8893a)}
+.sw-ivory{background:#fbf7ee;border-color:#c9a24b}
+.sw-noir{background:#0c0c0c;border-color:#c9a24b}
+.sw-pearl{background:#efe3c4}
+.sw-sunset{background:linear-gradient(160deg,#c9a24b,#3a2a12)}
+.mstat{font-size:11px;color:#b8ad93;text-align:right;align-self:flex-end;margin:-4px 4px 6px}
+.msgs.th-ivory{background:#fbf7ee}
+.msgs.th-ivory .bub.me{background:#c9a24b;color:#ffffff}
+.msgs.th-ivory .bub.them{background:#ffffff;border:1px solid rgba(201,162,75,.35);color:#2b2418}
+.msgs.th-noir{background:#0c0c0c}
+.msgs.th-noir .bub.me{background:linear-gradient(135deg,#e9cf85,#b8893a);color:#0a0a0a}
+.msgs.th-noir .bub.them{background:#1a1a1a;color:#f1e8d0}
+.msgs.th-pearl{background:#ffffff}
+.msgs.th-pearl .bub.me{background:#efe3c4;color:#2b2418}
+.msgs.th-pearl .bub.them{background:#f6f1e4;color:#2b2418}
+.msgs.th-sunset{background:linear-gradient(160deg,rgba(201,162,75,.20),rgba(10,10,10,.7))}
+.msgs.th-sunset .bub.me{background:#b8893a;color:#0a0a0a}
+.msgs.th-sunset .bub.them{background:rgba(0,0,0,.45);color:#f1e8d0}
+body.light .card{border-color:rgba(201,162,75,.45)}
+body.light .side{border-right-color:rgba(201,162,75,.45)}
+body.light .lbl{color:#8a6a2a}
 </style>
 </head>
 <body>
@@ -720,8 +753,8 @@ async function go(v){
   document.querySelectorAll(".nav").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   if(!$("main").innerHTML.trim()){ $("main").innerHTML = '<div class="empty">Loading…</div>'; LAST_HTML = ""; }
   const V = {dashboard, missions:missionsView, library:libraryView, courses:coursesView, calendar:calendarView,
-    forum:forumView, intro:introView, ranks:ranksView, profile:profileView, members:membersView,
-    about:aboutView, messages:messagesView, leaderboard:leaderboardView, contacts:contactsView,
+    forum:forumView, intro:introView, ranks:ranksView, profile:profileView, members:membersView, manage:manageMembersView,
+    team:teamView, about:aboutView, messages:messagesView, leaderboard:leaderboardView, contacts:contactsView,
     reports:reportsView, settings:settingsView, requests:requestsView, audit:auditView, invites:invitesView};
   const html = await V[v]();
   if(seq !== navSeq) return;
@@ -971,7 +1004,7 @@ function startLive(){
   if(LIVE) return;
   LIVE = true;
   let ch = sb.channel("soveris-live");
-  ["missions","mission_takes","forum_topics","forum_replies","messages","events","courses","library_items","officers","profiles","notifications","contact_requests","audit_logs","mission_aborts"]
+  ["missions","mission_takes","forum_topics","forum_replies","messages","events","courses","library_items","officers","profiles","notifications","contact_requests","audit_logs","mission_aborts","teams"]
     .forEach(t => { ch = ch.on("postgres_changes", {event:"*", schema:"public", table:t}, liveRefresh); });
   ch.subscribe();
 }
@@ -1200,14 +1233,14 @@ async function saveProfile(){
 // ---------- Sidebar: groups (My Profile removed, opened from your name) ----------
 const GROUPS = [
   ["Overview",     ["dashboard","calendar"]],
-  ["Work",         ["missions","courses","library"]],
-  ["Community",    ["forum","messages","contacts","leaderboard"]],
+  ["Work",         ["missions","team","courses","library"]],
+  ["Community",    ["members","forum","messages","contacts","leaderboard"]],
   ["Organisation", ["intro","ranks","about"]],
-  ["Admin", ["requests","audit","members","reports"], true],
-  ["Access", ["invites"], "invite"],
-  ["Account", ["settings"]]
+  ["Admin",        ["requests","audit","manage","reports"], true],
+  ["Access",       ["invites"], "invite"],
+  ["Account",      ["settings"]]
 ];
-const EXTRA = [["requests","✋","Requests"],["audit","◷","Audit log"],["members","👥","Members"],["reports","▥","Reports"],["invites","◇","Invite codes"]];
+const EXTRA = [["requests","✋","Requests"],["audit","◷","Audit log"],["manage","👥","Manage members"],["reports","▥","Reports"],["invites","◇","Invite codes"],["members","◎","Members"],["team","◆","Teams"]];
 function buildNav(){
   const all = Object.fromEntries([...NAV, ...EXTRA].map(n => [n[0], n]));
   $("nav").innerHTML = GROUPS.filter(g => !g[2] || (g[2] === true ? isAdmin : canInvite())).map(([title, keys]) =>
@@ -1304,44 +1337,6 @@ async function libraryView(){
 
 // ---------- Contacts: reason, 8-hour limit, 3-minute approval ----------
 let CONTACT_T = null;
-async function contactsView(){
-  await sb.from("notifications").update({read: true}).eq("user_id", me.id).eq("kind", "request");
-  const [{ data: ps }, { data: pc }, { data: rq }] = await Promise.all([
-    sb.from("profiles").select("id,name,position,team,photo_url").order("name"),
-    sb.from("private_contacts").select("id,email"),
-    sb.from("contact_requests").select("target_id,status,created_at,approved_until").eq("from_id", me.id).order("created_at", {ascending:false})
-  ]);
-  const emails = Object.fromEntries((pc || []).map(x => [x.id, x.email]));
-  const latest = {};
-  (rq || []).forEach(r => { if(!latest[r.target_id]) latest[r.target_id] = r; });
-  const last = (rq || [])[0];
-  const wait = last ? new Date(last.created_at).getTime() + 8*36e5 - Date.now() : 0;
-  const timers = [];
-  Object.values(latest).forEach(r => {
-    if(r.status === "approved" && r.approved_until && new Date(r.approved_until) > new Date()) timers.push(new Date(r.approved_until) - Date.now());
-  });
-  if(wait > 0) timers.push(wait);
-  clearTimeout(CONTACT_T);
-  if(timers.length) CONTACT_T = setTimeout(() => { if(cur === "contacts") render(); }, Math.min(...timers) + 1000);
-  const waitTxt = wait > 36e5 ? `${Math.ceil(wait/36e5)} h` : `${Math.ceil(wait/6e4)} min`;
-  return `
-  <div class="top"><div><h1>Contacts</h1><p>Emails are private. Ask with a reason and an admin will decide. An approved email stays visible for 3 minutes.</p></div></div>
-  <div class="grid g4">${(ps || []).map(p => {
-    const r = latest[p.id];
-    let action;
-    if(p.id === me.id) action = '<span class="muted">This is you</span>';
-    else if(emails[p.id]) action = `<a href="mailto:${esc(emails[p.id])}" style="color:var(--m);font-size:13px;word-break:break-all">${esc(emails[p.id])}</a>
-        ${r && r.approved_until ? `<div class="muted" style="margin-top:6px;font-size:12px">Hides at ${time(r.approved_until)}</div>` : ''}`;
-    else if(r && r.status === "pending") action = '<span class="pill">Waiting for admin</span>';
-    else if(wait > 0) action = `<span class="pill">Next request in ${waitTxt}</span>`;
-    else action = `<button class="btn ghost sm" onclick="requestEmail('${p.id}')">Request email</button>`;
-    return `<div class="card" style="text-align:center">
-      <div style="display:flex;justify-content:center">${av(p, 54)}</div>
-      <b style="display:block;margin-top:12px">${esc(p.name)}</b>
-      <div class="muted">${esc(p.position || "Member")}${p.team ? ' · ' + esc(p.team) : ''}</div>
-      <div style="margin-top:12px">${action}</div></div>`;
-  }).join("")}</div>`;
-}
 async function requestEmail(id){
   const { data } = await sb.from("profiles").select("name").eq("id", id).single();
   openModal(`Request email for ${data?.name || "this member"}`, `
@@ -1486,7 +1481,7 @@ async function dashboard(){
     <div class="card"><div class="sec"><h2>Recent activity</h2><button class="btn ghost sm" onclick="go('audit')">Audit log</button></div>${activity}</div>
   </div>
   <div class="grid g3 gap">
-    <div class="card"><div class="sec"><h2>Recent sign-ups</h2><button class="btn ghost sm" onclick="go('members')">All</button></div>${signups}</div>
+    <div class="card"><div class="sec"><h2>Recent sign-ups</h2><button class="btn ghost sm" onclick="go('manage')">All</button></div>${signups}</div>
     <div class="card"><div class="sec"><h2>Upcoming events</h2><button class="btn ghost sm" onclick="go('calendar')">Calendar</button></div>${eventRows}</div>
     <div class="card"><div class="sec"><h2>Latest forum posts</h2><button class="btn ghost sm" onclick="go('forum')">Forum</button></div>${forumRows}</div>
   </div>`;
@@ -1751,7 +1746,7 @@ async function setRoleValue(id, v){
   if(error){ alert(error.message.includes("one_pillar_holder") ? "That role is already held by another member." : error.message); }
   render();
 }
-async function membersView(){
+async function manageMembersView(){
   if(!isAdmin) return '<div class="card empty">Admins only.</div>';
   const [{ data: ps }, { data: pc }] = await Promise.all([
     sb.from("profiles").select("*").order("name"),
@@ -1859,14 +1854,6 @@ async function composeForm(toId = "", subj = ""){
 }
 
 // ---------- Ranks: F to SSS ----------
-function ranksView(){
-  return `
-  <div class="top"><div><h1>Ranks</h1><p>Members move up from F to SSS through their missions.</p></div></div>
-  <div class="card ladder">${RANKS.map((r,i) => `<div class="step"><div class="node">${r[0]}</div><div class="step-name">${i+1}</div></div>`).join("")}</div>
-  <div class="grid g4 gap">${RANKS.map((r,i) => `
-    <div class="card rankcard"><span class="rank rankbig">${r[0]}</span>
-      <div><b>Rank ${r[0]}</b><div class="muted">${i+1} of ${RANKS.length}</div></div></div>`).join("")}</div>`;
-}
 
 // ---------- Member rank: F to SSS ----------
 const MEMBER_RANK_LIST = RANKS.map(r => r[0]);
@@ -1877,73 +1864,6 @@ const roleOf = p => p ? (p.pillar || p.officer_title || "Member") : "";
 const inThread = (m, key) => key === "all"
   ? m.to_id === null
   : (m.from_id === me.id && m.to_id === key) || (m.to_id === me.id && m.from_id === key);
-async function messagesView(){
-  const [msg, rd, pr] = await Promise.all([
-    sb.from("messages").select("*").order("created_at", {ascending: true}),
-    sb.from("message_reads").select("message_id").eq("user_id", me.id),
-    sb.from("profiles").select("id,name,photo_url,pillar,officer_title,member_rank,position,team,bio")
-  ]);
-  MSG = msg.data || [];
-  READS = new Set((rd.data || []).map(x => x.message_id));
-  const people = Object.fromEntries((pr.data || []).map(p => [p.id, p]));
-  const convs = new Map([["all", {key: "all", name: "Announcements", last: null, unread: 0}]]);
-  MSG.forEach(m => {
-    const key = m.to_id === null ? "all" : (m.from_id === me.id ? m.to_id : m.from_id);
-    if(!convs.has(key)) convs.set(key, {key, name: people[key]?.name || "Member", last: null, unread: 0});
-    const c = convs.get(key);
-    c.last = m;
-    if(m.from_id !== me.id && !READS.has(m.id)) c.unread++;
-  });
-  const list = [...convs.values()].sort((a,b) => (b.last?.created_at || "").localeCompare(a.last?.created_at || ""));
-  if(!MSG_SEL || !convs.has(MSG_SEL)) MSG_SEL = list[0].key;
-  const cur = convs.get(MSG_SEL);
-  const thread = MSG.filter(m => inThread(m, cur.key));
-  const p = cur.key === "all" ? null : people[cur.key];
-  const canSend = cur.key !== "all" || isAdmin;
-  return `
-  <div class="top"><div><h1>Messages</h1><p>Private conversations. Announcements are shared with everyone.</p></div>
-    <button class="btn sm" onclick="composeForm()">New message</button></div>
-  <div class="msgs">
-    <div class="convlist">
-      <div class="convhead"><input class="in" placeholder="Search conversations" oninput="filterCards(this.value,'conv')"></div>
-      <div class="convs">${list.map(c => {
-        const pp = c.key === "all" ? null : people[c.key];
-        return `<div class="conv ${c.key === cur.key ? 'on' : ''}" data-t="${esc(c.name.toLowerCase())}" onclick="openConv('${c.key}')">
-          ${c.key === "all" ? '<span class="avatar">◉</span>' : av(pp || {name: c.name}, 44)}
-          <div style="flex:1;min-width:0">
-            <div class="rowb"><b>${esc(c.name)}</b><span class="muted">${c.last ? time(c.last.created_at) : ""}</span></div>
-            <div class="muted trunc">${c.last ? esc(c.last.body) : "No messages yet"}</div>
-          </div>
-          ${c.unread ? `<span class="bdg">${c.unread > 9 ? "9+" : c.unread}</span>` : ""}
-        </div>`;
-      }).join("")}</div>
-    </div>
-    <div class="thread">
-      <div class="thead">
-        ${p ? av(p, 40) : '<span class="avatar" style="width:40px;height:40px">◉</span>'}
-        <div style="min-width:0"><b>${esc(cur.name)}</b><div class="muted">${p ? esc(roleOf(p)) : "Messages to everyone"}</div></div>
-      </div>
-      <div class="tbody">
-        ${thread.length ? thread.map(m => `<div class="bub ${m.from_id === me.id ? 'me' : 'them'}">${esc(m.body)}<small>${time(m.created_at)}</small></div>`).join("")
-          : '<div class="empty">No messages yet. Say hello.</div>'}
-      </div>
-      <div class="tfoot">
-        ${canSend
-          ? `<input class="in" id="chatIn" placeholder="${cur.key === 'all' ? 'Post an announcement' : 'Write a message'}" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn sm" onclick="sendChat()">Send</button>`
-          : '<div class="muted">Only admins can post announcements.</div>'}
-      </div>
-    </div>
-    <aside class="mprof">
-      ${p ? `${av(p, 84)}<h3 style="margin:14px 0 4px">${esc(p.name)}</h3><div class="muted">${esc(roleOf(p))}</div>
-        <div class="pill m" style="margin:12px 0">Rank ${esc(p.member_rank || "F")}</div>
-        <div style="text-align:left;margin-top:12px">${[["Position", p.position], ["Team", p.team]]
-          .map(([k,v]) => `<div class="row"><span class="muted">${k}</span><b>${esc(v || "—")}</b></div>`).join("")}</div>
-        ${p.bio ? `<p class="desc" style="text-align:left">${esc(p.bio)}</p>` : ""}`
-        : `<div class="avatar" style="width:84px;height:84px;margin:0 auto;font-size:28px">◉</div>
-           <h3 style="margin:14px 0 4px">Announcements</h3><div class="muted">Shared with every member.</div>`}
-    </aside>
-  </div>`;
-}
 async function openConv(key){
   MSG_SEL = key;
   const unread = MSG.filter(m => inThread(m, key) && m.from_id !== me.id && !READS.has(m.id));
@@ -2252,6 +2172,215 @@ function openLogin(){
   setTimeout(() => $("email").focus(), 50);
 }
 function closeLogin(){ $("login").classList.add("hidden"); }
+
+// ---------- Members directory (everyone) ----------
+let DIR_F = "All";
+async function membersView(){
+  const { data } = await sb.from("profiles").select("id,name,position,team,pillar,officer_title,member_rank,photo_url,role").order("name");
+  const list = data || [];
+  const kind = p => p.pillar ? "Arcana" : (p.officer_title || p.role === "officer" ? "Officer" : "Member");
+  const filters = ["All", "Arcana", "Officer", "Member"];
+  const shown = list.filter(p => DIR_F === "All" || kind(p) === DIR_F);
+  return `
+  <div class="top"><div><h1>Members</h1><p>Everyone in Soveris.</p></div>
+    <input class="in" style="max-width:280px" placeholder="Search members..." oninput="filterCards(this.value,'mcard')"></div>
+  <div class="chips">${filters.map(f => `<span class="chip ${f === DIR_F ? 'on' : ''}" onclick="DIR_F=this.textContent;render()">${f}</span>`).join("")}</div>
+  <div class="grid g3">${shown.length ? shown.map(p => `
+    <div class="card mcard" data-t="${esc((p.name + " " + (p.position || "") + " " + (p.team || "") + " " + roleOf(p)).toLowerCase())}">
+      <div class="mhead">${av(p, 58)}<div style="min-width:0"><b class="mname">${esc(p.name)}</b>
+        <div class="muted">${esc(p.position || "Member")}${p.team ? " · " + esc(p.team) : ""}</div></div></div>
+      <div class="tags"><span class="tag">${esc(roleOf(p))}</span><span class="tag">Rank ${esc(p.member_rank || "F")}</span></div>
+    </div>`).join("") : '<div class="card empty">No members in this group.</div>'}</div>`;
+}
+
+// ---------- Teams: submit, then officers review ----------
+const isOfficer = () => !!me && (isAdmin || !!me.pillar || !!me.officer_title || me.role === "officer");
+async function teamView(){
+  const [{ data: teams }, { data: pr }] = await Promise.all([
+    sb.from("teams").select("*").order("created_at", {ascending: false}),
+    sb.from("profiles").select("id,name")
+  ]);
+  const names = Object.fromEntries((pr || []).map(p => [p.id, p.name]));
+  const list = teams || [];
+  const pending = list.filter(t => t.status === "pending");
+  const approved = list.filter(t => t.status === "approved");
+  const mine = list.filter(t => t.created_by === me.id && t.status !== "approved");
+  return `
+  <div class="top"><div><h1>Teams</h1><p>Create a team and fill in its details. An officer reviews it before it is published.</p></div>
+    <button class="btn sm" onclick="teamForm()">Create team</button></div>
+  ${isOfficer() ? `<div class="sec"><h2>Waiting for review</h2><span class="muted">${pending.length}</span></div>
+    <div class="grid g2">${pending.map(t => teamCard(t, names, true)).join("") || '<div class="card empty">Nothing waiting for review.</div>'}</div>` : ""}
+  <div class="sec gap"><h2>Published teams</h2><span class="muted">${approved.length}</span></div>
+  <div class="grid g3">${approved.map(t => teamCard(t, names, false)).join("") || '<div class="card empty">No published teams yet.</div>'}</div>
+  ${mine.length ? `<div class="sec gap"><h2>Your submissions</h2></div><div class="grid g2">${mine.map(t => teamCard(t, names, false)).join("")}</div>` : ""}`;
+}
+function teamCard(t, names, review){
+  return `<div class="card">
+    <div class="sec"><h2>${esc(t.name)}</h2><span class="pill ${t.status === 'approved' ? 'm' : ''}">${esc(t.status)}</span></div>
+    <div class="muted">By ${esc(names[t.created_by] || "Member")} · ${fmt(t.created_at.slice(0,10))}</div>
+    <p class="desc"><b>Purpose:</b> ${esc(t.purpose)}</p>
+    ${t.description ? `<p class="desc">${esc(t.description)}</p>` : ""}
+    ${t.looking_for ? `<p class="desc"><b>Looking for:</b> ${esc(t.looking_for)}</p>` : ""}
+    ${t.status === "declined" && t.decline_reason ? `<p class="muted">Reason: ${esc(t.decline_reason)}</p>` : ""}
+    ${review ? `<div class="row end" style="border:0;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="reviewTeam(${t.id},'approved')">Approve</button><button class="btn ghost sm" onclick="declineTeam(${t.id})">Decline</button></div>` : ""}
+  </div>`;
+}
+function teamForm(){
+  openModal("Create a team", `
+    <label style="margin-top:0">Team name</label><input class="in" id="tName">
+    <label>Purpose</label><input class="in" id="tPurpose" placeholder="What is the team for?">
+    <label>Description</label><textarea class="in" id="tDesc" rows="3"></textarea>
+    <label>Looking for (optional)</label><input class="in" id="tLook" placeholder="For example: a designer and a writer">
+    <div class="row end" style="border:0;margin-top:16px"><button class="btn ghost sm" onclick="closeModal()">Cancel</button><button class="btn sm" onclick="submitTeam()">Submit for review</button></div>`);
+}
+async function submitTeam(){
+  const name = $("tName").value.trim(), purpose = $("tPurpose").value.trim();
+  if(!name || !purpose){ alert("Add a team name and its purpose."); return; }
+  const ok = await run(sb.from("teams").insert({name, purpose, description: $("tDesc").value.trim(), looking_for: $("tLook").value.trim(), created_by: me.id, status: "pending"}));
+  if(ok){ closeModal(); render(); }
+}
+async function reviewTeam(id, status){
+  if(await run(sb.from("teams").update({status, reviewed_by: me.id, reviewed_at: new Date().toISOString()}).eq("id", id))) render();
+}
+async function declineTeam(id){
+  const reason = prompt("Reason for declining (optional):") || "";
+  if(await run(sb.from("teams").update({status: "declined", decline_reason: reason, reviewed_by: me.id, reviewed_at: new Date().toISOString()}).eq("id", id))) render();
+}
+
+// ---------- Contacts: officers only ----------
+async function contactsView(){
+  await sb.from("notifications").update({read: true}).eq("user_id", me.id).eq("kind", "request");
+  const [{ data: ps }, { data: pc }, { data: rq }] = await Promise.all([
+    sb.from("profiles").select("id,name,position,team,photo_url,role,pillar,officer_title").order("name"),
+    sb.from("private_contacts").select("id,email"),
+    sb.from("contact_requests").select("target_id,status,created_at,approved_until").eq("from_id", me.id).order("created_at", {ascending: false})
+  ]);
+  const officers = (ps || []).filter(p => p.role === "officer" || p.role === "admin" || p.pillar || p.officer_title);
+  const emails = Object.fromEntries((pc || []).map(x => [x.id, x.email]));
+  const latest = {};
+  (rq || []).forEach(r => { if(!latest[r.target_id]) latest[r.target_id] = r; });
+  const last = (rq || [])[0];
+  const wait = last ? new Date(last.created_at).getTime() + 8*36e5 - Date.now() : 0;
+  const timers = [];
+  Object.values(latest).forEach(r => {
+    if(r.status === "approved" && r.approved_until && new Date(r.approved_until) > new Date()) timers.push(new Date(r.approved_until) - Date.now());
+  });
+  if(wait > 0) timers.push(wait);
+  clearTimeout(CONTACT_T);
+  if(timers.length) CONTACT_T = setTimeout(() => { if(cur === "contacts") render(); }, Math.min(...timers) + 1000);
+  const waitTxt = wait > 36e5 ? `${Math.ceil(wait/36e5)} h` : `${Math.ceil(wait/6e4)} min`;
+  return `
+  <div class="top"><div><h1>Contacts</h1><p>Officers only. Emails stay private: ask with a reason, and an admin decides. An approved email stays visible for 3 minutes.</p></div></div>
+  <div class="grid g4">${officers.length ? officers.map(p => {
+    const r = latest[p.id];
+    let action;
+    if(p.id === me.id) action = '<span class="muted">This is you</span>';
+    else if(emails[p.id]) action = `<a href="mailto:${esc(emails[p.id])}" style="color:var(--m);font-size:13px;word-break:break-all">${esc(emails[p.id])}</a>
+        ${r && r.approved_until ? `<div class="muted" style="margin-top:6px;font-size:12px">Hides at ${time(r.approved_until)}</div>` : ""}`;
+    else if(r && r.status === "pending") action = '<span class="pill">Waiting for admin</span>';
+    else if(wait > 0) action = `<span class="pill">Next request in ${waitTxt}</span>`;
+    else action = `<button class="btn ghost sm" onclick="requestEmail('${p.id}')">Request email</button>`;
+    return `<div class="card" style="text-align:center">
+      <div style="display:flex;justify-content:center">${av(p, 54)}</div>
+      <b style="display:block;margin-top:12px">${esc(p.name)}</b>
+      <div class="muted">${esc(p.position || roleOf(p))}${p.team ? " · " + esc(p.team) : ""}</div>
+      <div style="margin-top:12px">${action}</div></div>`;
+  }).join("") : '<div class="card empty">No officers yet.</div>'}</div>`;
+}
+
+// ---------- Ranks: letters only ----------
+function ranksView(){
+  return `
+  <div class="top"><div><h1>Ranks</h1><p>Members move up from F to SSS through their missions.</p></div></div>
+  <div class="card ladder">${RANKS.map(r => `<div class="step"><div class="node">${r[0]}</div></div>`).join("")}</div>
+  <div class="grid g4 gap">${RANKS.map(r => `
+    <div class="card rankcard"><span class="rank rankbig">${r[0]}</span><div><b>Rank ${r[0]}</b></div></div>`).join("")}</div>`;
+}
+
+// ---------- Messages: Sent, Delivered, Seen, and five themes ----------
+const CHAT_THEMES = [["gold","Gold"],["ivory","Ivory"],["noir","Noir"],["pearl","Pearl"],["sunset","Sunset"]];
+let CHAT_TH = localStorage.getItem("soveris-chat-theme") || "gold";
+function setChatTheme(t){ CHAT_TH = t; localStorage.setItem("soveris-chat-theme", t); render(); }
+async function messagesView(){
+  await sb.from("messages").update({delivered_at: new Date().toISOString()}).eq("to_id", me.id).is("delivered_at", null);
+  const [msg, rd, pr, st] = await Promise.all([
+    sb.from("messages").select("*").order("created_at", {ascending: true}),
+    sb.from("message_reads").select("message_id").eq("user_id", me.id),
+    sb.from("profiles").select("id,name,photo_url,pillar,officer_title,member_rank,position,team,bio"),
+    sb.rpc("my_sent_status")
+  ]);
+  MSG = msg.data || [];
+  READS = new Set((rd.data || []).map(x => x.message_id));
+  const stMap = Object.fromEntries((st.data || []).map(s => [s.message_id, s]));
+  const people = Object.fromEntries((pr.data || []).map(p => [p.id, p]));
+  const convs = new Map([["all", {key: "all", name: "Announcements", last: null, unread: 0}]]);
+  MSG.forEach(m => {
+    const key = m.to_id === null ? "all" : (m.from_id === me.id ? m.to_id : m.from_id);
+    if(!convs.has(key)) convs.set(key, {key, name: people[key]?.name || "Member", last: null, unread: 0});
+    const c = convs.get(key);
+    c.last = m;
+    if(m.from_id !== me.id && !READS.has(m.id)) c.unread++;
+  });
+  const list = [...convs.values()].sort((a,b) => (b.last?.created_at || "").localeCompare(a.last?.created_at || ""));
+  if(!MSG_SEL || !convs.has(MSG_SEL)) MSG_SEL = list[0].key;
+  const cur2 = convs.get(MSG_SEL);
+  const thread = MSG.filter(m => inThread(m, cur2.key));
+  const p = cur2.key === "all" ? null : people[cur2.key];
+  const canSend = cur2.key !== "all" || isAdmin;
+  const outgoing = thread.filter(m => m.from_id === me.id);
+  const lastOut = outgoing[outgoing.length - 1];
+  let statusTxt = "";
+  if(lastOut && cur2.key !== "all"){
+    const s = stMap[lastOut.id] || {};
+    statusTxt = s.seen_at ? "Seen" : (s.delivered_at ? "Delivered" : "Sent");
+  }
+  return `
+  <div class="top"><div><h1>Messages</h1><p>Private conversations. Announcements are shared with everyone.</p></div>
+    <button class="btn sm" onclick="composeForm()">New message</button></div>
+  <div class="msgs th-${CHAT_TH}">
+    <div class="convlist">
+      <div class="convhead"><input class="in" placeholder="Search conversations" oninput="filterCards(this.value,'conv')"></div>
+      <div class="convs">${list.map(c => {
+        const pp = c.key === "all" ? null : people[c.key];
+        return `<div class="conv ${c.key === cur2.key ? 'on' : ''}" data-t="${esc(c.name.toLowerCase())}" onclick="openConv('${c.key}')">
+          ${c.key === "all" ? '<span class="avatar">◉</span>' : av(pp || {name: c.name}, 44)}
+          <div style="flex:1;min-width:0">
+            <div class="rowb"><b>${esc(c.name)}</b><span class="muted">${c.last ? time(c.last.created_at) : ""}</span></div>
+            <div class="muted trunc">${c.last ? esc(c.last.body) : "No messages yet"}</div>
+          </div>
+          ${c.unread ? `<span class="bdg">${c.unread > 9 ? "9+" : c.unread}</span>` : ""}
+        </div>`;
+      }).join("")}</div>
+    </div>
+    <div class="thread">
+      <div class="thead">
+        ${p ? av(p, 40) : '<span class="avatar" style="width:40px;height:40px">◉</span>'}
+        <div style="min-width:0;flex:1"><b>${esc(cur2.name)}</b><div class="muted">${p ? esc(roleOf(p)) : "Messages to everyone"}</div></div>
+        <div class="swatches">${CHAT_THEMES.map(([k,l]) => `<button class="swatch sw-${k} ${CHAT_TH === k ? 'on' : ''}" title="${l}" aria-label="${l} theme" onclick="setChatTheme('${k}')"></button>`).join("")}</div>
+      </div>
+      <div class="tbody">
+        ${thread.length ? thread.map(m => `
+          <div class="bub ${m.from_id === me.id ? 'me' : 'them'}">${esc(m.body)}<small>${time(m.created_at)}</small></div>
+          ${m === lastOut && statusTxt ? `<div class="mstat">${statusTxt}</div>` : ""}`).join("")
+          : '<div class="empty">No messages yet. Say hello.</div>'}
+      </div>
+      <div class="tfoot">
+        ${canSend
+          ? `<input class="in" id="chatIn" placeholder="${cur2.key === 'all' ? 'Post an announcement' : 'Write a message'}" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn sm" onclick="sendChat()">Send</button>`
+          : '<div class="muted">Only admins can post announcements.</div>'}
+      </div>
+    </div>
+    <aside class="mprof">
+      ${p ? `${av(p, 84)}<h3 style="margin:14px 0 4px">${esc(p.name)}</h3><div class="muted">${esc(roleOf(p))}</div>
+        <div class="pill m" style="margin:12px 0">Rank ${esc(p.member_rank || "F")}</div>
+        <div style="text-align:left;margin-top:12px">${[["Position", p.position], ["Team", p.team]]
+          .map(([k,v]) => `<div class="row"><span class="muted">${k}</span><b>${esc(v || "—")}</b></div>`).join("")}</div>
+        ${p.bio ? `<p class="desc" style="text-align:left">${esc(p.bio)}</p>` : ""}`
+        : `<div class="avatar" style="width:84px;height:84px;margin:0 auto;font-size:28px">◉</div>
+           <h3 style="margin:14px 0 4px">Announcements</h3><div class="muted">Shared with every member.</div>`}
+    </aside>
+  </div>`;
+}
 
 // ---------- Start ----------
 applyTheme();
