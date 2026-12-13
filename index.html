@@ -329,27 +329,61 @@ body.light .mission.mine{border-color:#0a0a12}
 
 /* ===== v7: invite codes ===== */
 .codebox{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;letter-spacing:.08em;padding:18px;border:1px dashed var(--m);border-radius:14px;text-align:center;word-break:break-all;background:var(--sf2)}
+
+/* ===== v9: sign-in and create-account screens (based on the reference images) ===== */
+body{background-image:none!important}
+#login{background:#e5e3ef;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+#login .ac-card{background:#ffffff;border-radius:16px;padding:44px 44px 36px;width:100%;max-width:460px;box-sizing:border-box;box-shadow:0 14px 40px rgba(30,20,80,.10)}
+.ac-title{margin:0 0 28px;text-align:center;font-size:26px;font-weight:700;color:#18181b;letter-spacing:-.01em}
+.ac-field{position:relative;margin-bottom:18px}
+.ac-cap{display:block;font-size:14px;font-weight:600;color:#18181b;margin-bottom:6px}
+.ac-input{display:block;width:100%;height:46px;box-sizing:border-box;border:1px solid #cfd0dc;border-radius:8px;padding:0 14px;font-size:15px;color:#18181b;background:#fff;outline:none;font-family:inherit}
+.ac-input::placeholder{color:#9ca3af}
+.ac-input:focus{border-color:#5b3cf0;box-shadow:0 0 0 3px rgba(91,60,240,.15)}
+#login .pwrap{position:relative}
+#login .pwrap .ac-input{padding-right:48px}
+#login .eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:#6b6f80;padding:6px;cursor:pointer;border-radius:8px;display:flex;align-items:center}
+#login .eye:hover,#login .eye.on{color:#5b3cf0}
+.ac-forgot{text-align:right;margin:-6px 0 18px}
+.ac-btn{display:block;width:100%;height:50px;border:0;border-radius:10px;background:#5b3cf0;color:#ffffff;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}
+.ac-btn:hover{background:#4a2ee0}
+.ac-link{background:none;border:0;color:#5b3cf0;font-weight:600;font-size:14px;cursor:pointer;padding:0;font-family:inherit}
+.ac-link:hover{text-decoration:underline}
+.ac-err{color:#b91c1c;font-size:14px;min-height:20px;margin:12px 0 0}
+.ac-foot{text-align:center;margin:22px 0 0;font-size:15px;color:#3f3f46}
+/* Create-account look: boxed fields with the label sitting on the border */
+#acCard.su .ac-field{display:flex;align-items:center;height:58px;box-sizing:border-box;border:1px solid #cfd0dc;border-radius:10px;padding:0 14px;margin-bottom:22px;background:#fff}
+#acCard.su .ac-field:focus-within{border-color:#5b3cf0;box-shadow:0 0 0 3px rgba(91,60,240,.12)}
+#acCard.su .ac-cap{position:absolute;top:-10px;left:10px;margin:0;padding:0 6px;background:#fff;font-size:13px;font-weight:400;color:#6b6f80}
+#acCard.su .ac-input{border:0;height:100%;padding:0;box-shadow:none;flex:1;min-width:0}
+#acCard.su .ac-input:focus{box-shadow:none}
+#acCard.su .pwrap{flex:1;height:100%;position:relative;display:flex;align-items:center}
+#acCard.su .pwrap .ac-input{padding-right:40px}
+#acCard.su .eye{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+@media (max-width:480px){#login .ac-card{padding:32px 22px}}
 </style>
 </head>
 <body>
 
 <!-- LOGIN / SIGN UP -->
-<div id="login" class="center">
-  <div class="auth">
-    <div class="brand"><div class="logo">S</div>Soveris</div>
-    <div class="seg">
-      <button id="tLogin" class="on" onclick="setMode('login')">Log in</button>
-      <button id="tSign" onclick="setMode('signup')">Sign up</button>
-    </div>
-    <div id="nameW" class="hidden"><label>Full name</label><input class="in" id="name" placeholder="Your name"></div>
-    <div id="inviteW" class="hidden"><label>Invite code</label><input class="in" id="invite" placeholder="Enter code" autocomplete="off" spellcheck="false"></div>
-    <label>Email</label>
-    <input class="in" id="email" type="email" autocomplete="username">
-    <label>Password</label>
-    <div class="pwrap"><input class="in" id="pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')auth()"><button type="button" class="eye" id="eyeBtn" onclick="togglePw()" aria-label="Show password"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-    <button id="authBtn" class="btn" style="width:100%;margin-top:20px" onclick="auth()">Log in</button>
-    <div style="text-align:right;margin-top:10px"><button type="button" class="linkbtn" onclick="forgotPw()">Forgot password?</button></div>
-    <div id="err" class="err"></div>
+<div id="login">
+  <div class="ac-card" id="acCard">
+    <h2 class="ac-title" id="acTitle">Sign in to your account</h2>
+    <div class="ac-field hidden" id="nameW"><span class="ac-cap">Full name</span>
+      <input class="ac-input" id="name" placeholder="Your name" autocomplete="name"></div>
+    <div class="ac-field hidden" id="inviteW"><span class="ac-cap">Invite code</span>
+      <input class="ac-input" id="invite" placeholder="8-character code" autocomplete="off" spellcheck="false"></div>
+    <div class="ac-field"><span class="ac-cap">Email</span>
+      <input class="ac-input" id="email" type="email" placeholder="you@example.com" autocomplete="username"></div>
+    <div class="ac-field"><span class="ac-cap">Password</span>
+      <div class="pwrap"><input class="ac-input" id="pass" type="password" placeholder="At least 8 characters" autocomplete="current-password" onkeydown="if(event.key==='Enter')auth()">
+      <button type="button" class="eye" id="eyeBtn" onclick="togglePw()" aria-label="Show password"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+    <div class="ac-field hidden" id="pass2W"><span class="ac-cap">Confirm password</span>
+      <input class="ac-input" id="pass2" type="password" placeholder="Repeat your password" autocomplete="new-password" onkeydown="if(event.key==='Enter')auth()"></div>
+    <div class="ac-forgot" id="forgotW"><button type="button" class="ac-link" onclick="forgotPw()">Forgot password?</button></div>
+    <button class="ac-btn" id="authBtn" onclick="auth()">Sign in</button>
+    <div class="ac-err" id="err"></div>
+    <p class="ac-foot" id="acFoot"></p>
   </div>
 </div>
 
@@ -438,11 +472,17 @@ async function delRow(table, id){
 // ---------- Sign in, sign up, session ----------
 function setMode(m){
   mode = m;
-  $("tLogin").classList.toggle("on", m==="login");
-  $("tSign").classList.toggle("on", m==="signup");
-  $("nameW").classList.toggle("hidden", m==="login");
-  $("inviteW").classList.toggle("hidden", m==="login");
-  $("authBtn").textContent = m==="login" ? "Log in" : "Create account";
+  const su = m === "signup";
+  $("acCard").classList.toggle("su", su);
+  $("nameW").classList.toggle("hidden", !su);
+  $("inviteW").classList.toggle("hidden", !su);
+  $("pass2W").classList.toggle("hidden", !su);
+  $("forgotW").classList.toggle("hidden", su);
+  $("acTitle").textContent = su ? "Create your account" : "Sign in to your account";
+  $("authBtn").textContent = su ? "Create account" : "Sign in";
+  $("acFoot").innerHTML = su
+    ? 'Already have an account? <button type="button" class="ac-link" onclick="setMode(\'login\')">Sign in</button>'
+    : 'Don\'t have an account? <button type="button" class="ac-link" onclick="setMode(\'signup\')">Register</button>';
   $("err").textContent = "";
 }
 async function authInner(){
@@ -454,6 +494,7 @@ async function authInner(){
     if(error){ $("err").textContent = error.message; return; }
     return boot();
   }
+  if($("pass2").value !== password){ $("err").textContent = "The passwords don't match."; return; }
   const invite = $("invite").value.trim();
   if(!invite){ $("err").textContent = "Enter the invite code you were given."; return; }
   const { data: codeOk } = await sb.rpc("check_invite_code", { p_code: invite });
