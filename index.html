@@ -852,27 +852,6 @@ const openLib = i => openRef(LIB[i]);
 const openCourse = i => openRef(COURSES[i]);
 
 // ---------- Library ----------
-function libForm(){
-  openModal("Add document", `
-    <label style="margin-top:0">Title</label><input class="in" id="lTitle">
-    <label>Category</label><input class="in" id="lCat" value="General">
-    <label>Upload a file</label><input class="in" id="lFile" type="file">
-    <label>Or paste a link</label><input class="in" id="lLink" placeholder="https://...">
-    <div class="row end" style="border:0;margin-top:16px"><button class="btn ghost sm" onclick="closeModal()">Cancel</button><button class="btn sm" onclick="saveLibrary()">Save</button></div>`);
-}
-async function saveLibrary(){
-  const title = $("lTitle").value.trim(), link = $("lLink").value.trim(), file = $("lFile").files[0];
-  if(!title) return alert("Add a title.");
-  if(!file && !link) return alert("Upload a file or paste a link.");
-  if(link && !okLink(link)) return alert("The link must start with https://");
-  let file_path = null, file_type = "LINK";
-  if(file){
-    file_path = await uploadFile(file); if(!file_path) return;
-    file_type = (file.name.split(".").pop() || "FILE").toUpperCase();
-  }
-  const ok = await run(sb.from("library_items").insert({title, category: $("lCat").value.trim() || "General", file_type, file_path, link_url: link || null}));
-  if(ok){ closeModal(); render(); }
-}
 
 // ---------- Courses ----------
 
@@ -1062,27 +1041,6 @@ async function coursesView(){
           : '<span class="muted">No content yet</span>'}
         ${isAdmin ? `<button class="btn ghost sm" onclick="delRow('courses',${c.id})">Remove</button>` : ''}</div></div>`).join("")
     : '<div class="card empty">No courses in this category.</div>'}</div>`;
-}
-function courseForm(){
-  openModal("New course", `
-    <label style="margin-top:0">Course title</label><input class="in" id="cTitle">
-    <label>Category</label><input class="in" id="cCat" value="General">
-    <label>Modules (e.g. 0 of 6 modules)</label><input class="in" id="cMods">
-    <label>YouTube or web link (optional, add ?t=120 to start at 2 minutes)</label><input class="in" id="cLink" placeholder="https://...">
-    <label>Or upload a file (optional)</label><input class="in" id="cFile" type="file">
-    <div class="row end" style="border:0;margin-top:16px"><button class="btn ghost sm" onclick="closeModal()">Cancel</button><button class="btn sm" onclick="saveCourse()">Save</button></div>`);
-}
-async function saveCourse(){
-  const title = $("cTitle").value.trim(), link = $("cLink").value.trim(), file = $("cFile").files[0];
-  if(!title) return alert("Add a title.");
-  if(link && !okLink(link)) return alert("The link must start with https://");
-  let content_path = null;
-  if(file){ content_path = await uploadFile(file); if(!content_path) return; }
-  const ok = await run(sb.from("courses").insert({
-    title, category: $("cCat").value.trim() || "General", modules: $("cMods").value.trim(),
-    content_url: link || null, content_path
-  }));
-  if(ok){ closeModal(); render(); }
 }
 
 // ---------- Library with search ----------
@@ -1910,6 +1868,57 @@ async function revokeInvite(id){
   const { error } = await sb.rpc("revoke_invite_code", { p_id: id });
   if(error){ alert(error.message); return; }
   render();
+}
+
+// ---------- Courses: YouTube links only ----------
+const YT_RE = /^https:\/\/(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/)[A-Za-z0-9_-]{6,}([?&#].*)?$/;
+function courseForm(){
+  openModal("New course", `
+    <label style="margin-top:0">Course title</label><input class="in" id="cTitle">
+    <label>Category</label><input class="in" id="cCat" value="General">
+    <label>Modules (e.g. 0 of 6 modules)</label><input class="in" id="cMods">
+    <label>YouTube link</label><input class="in" id="cLink" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+    <p class="muted" style="margin:6px 0 0;font-size:13px">Add <b>&amp;t=120</b> at the end to start at 2 minutes.</p>
+    <div class="row end" style="border:0;margin-top:16px"><button class="btn ghost sm" onclick="closeModal()">Cancel</button><button class="btn sm" onclick="saveCourse()">Save</button></div>`);
+}
+async function saveCourse(){
+  const title = $("cTitle").value.trim(), link = $("cLink").value.trim();
+  if(!title){ alert("Add a title."); return; }
+  if(!YT_RE.test(link)){ alert("Please paste a YouTube link (youtube.com or youtu.be)."); return; }
+  const ok = await run(sb.from("courses").insert({
+    title, category: $("cCat").value.trim() || "General", modules: $("cMods").value.trim(),
+    content_url: link, content_path: null
+  }));
+  if(ok){ closeModal(); render(); }
+}
+
+// ---------- Library: small files (max 5 MB) or links such as Google Drive ----------
+const MAX_LIB_FILE = 5 * 1024 * 1024;
+const LIB_FILE_RE = /\.(pdf|docx?|xlsx?|pptx?|png|jpe?g)$/i;
+function libForm(){
+  openModal("Add document", `
+    <label style="margin-top:0">Title</label><input class="in" id="lTitle">
+    <label>Category</label><input class="in" id="lCat" value="General">
+    <label>Upload a small file (PDF, Word, Excel, PowerPoint or image, max 5 MB)</label><input class="in" id="lFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg">
+    <label>Or paste a link (Google Drive recommended for larger files)</label><input class="in" id="lLink" placeholder="https://drive.google.com/..." autocomplete="off">
+    <div class="row end" style="border:0;margin-top:16px"><button class="btn ghost sm" onclick="closeModal()">Cancel</button><button class="btn sm" onclick="saveLibrary()">Save</button></div>`);
+}
+async function saveLibrary(){
+  const title = $("lTitle").value.trim(), link = $("lLink").value.trim(), file = $("lFile").files[0];
+  if(!title){ alert("Add a title."); return; }
+  if(!file && !link){ alert("Upload a file or paste a link."); return; }
+  if(link && !/^https:\/\//.test(link)){ alert("The link must start with https://"); return; }
+  let file_path = null, file_type = "LINK";
+  if(file){
+    if(file.size > MAX_LIB_FILE){ alert("That file is larger than 5 MB. Upload it to Google Drive and paste the link instead."); return; }
+    if(!LIB_FILE_RE.test(file.name)){ alert("Allowed file types: PDF, Word, Excel, PowerPoint, PNG or JPG."); return; }
+    file_path = await uploadFile(file); if(!file_path) return;
+    file_type = (file.name.split(".").pop() || "FILE").toUpperCase();
+  }
+  const ok = await run(sb.from("library_items").insert({
+    title, category: $("lCat").value.trim() || "General", file_type, file_path, link_url: link || null
+  }));
+  if(ok){ closeModal(); render(); }
 }
 
 // ---------- Start ----------
