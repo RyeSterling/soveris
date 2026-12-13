@@ -394,6 +394,16 @@ body{background-image:none!important}
 
 <!-- LOGIN / SIGN UP -->
 <div id="login">
+  <div class="ac-card hidden" id="inviteCard">
+    <h2 class="ac-title">Enter your invite code</h2>
+    <p class="ac-foot" style="margin:0 0 20px">You signed in with Google or GitHub. Enter the invite code you were given to finish creating your account.</p>
+    <div class="ac-field"><span class="ac-cap">Invite code</span>
+      <input class="ac-input" id="inviteStepCode" placeholder="8-character code" autocomplete="off" spellcheck="false"></div>
+    <button class="ac-btn" onclick="finishOAuthSignup()">Continue</button>
+    <div class="ac-err" id="inviteStepErr"></div>
+    <p class="ac-foot"><button class="ac-link" onclick="cancelOAuthSignup()">Cancel</button></p>
+  </div>
+
   <div class="ac-card" id="acCard">
     <h2 class="ac-title" id="acTitle">Sign in to your account</h2>
     <div class="ac-field hidden" id="nameW"><span class="ac-cap">Full name</span>
@@ -1519,8 +1529,9 @@ async function auth(){
 async function boot(){
   const { data: { session } } = await sb.auth.getSession();
   if(!session) return;
-  const { data, error } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
-  if(error || !data){ $("err").textContent = "Could not load your profile: " + (error?.message || "not found"); return; }
+  const { data, error } = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+  if(error){ $("err").textContent = "Could not load your profile: " + error.message; return; }
+  if(!data){ showInviteStep(); return; }
   me = data;
   isAdmin = me.role === "admin";
   $("login").classList.add("hidden");
@@ -1572,32 +1583,6 @@ async function confirmDelete(){
   if(error){ alert(error.message); return; }
   await sb.auth.signOut();
   location.reload();
-}
-async function settingsView(){
-  const { data } = await sb.from("profiles").select("notify_email,notify_missions,show_leaderboard").eq("id", me.id).single();
-  const s = data || {notify_email:true, notify_missions:false, show_leaderboard:true};
-  const tgl = (k, label, desc, v) => `<div class="row"><div><b>${label}</b><div class="muted">${desc}</div></div>
-    <input type="checkbox" id="s_${k}" ${v ? 'checked' : ''} style="width:18px;height:18px;accent-color:#5ef0b8"></div>`;
-  return `
-  <div class="top"><div><h1>Settings</h1><p>Notifications, password and your account.</p></div></div>
-  <div class="grid g2">
-    <div class="card"><div class="sec"><h2>Notifications</h2></div>
-      ${tgl("notify_email", "Email notifications", "Get emails about new activity.", s.notify_email)}
-      ${tgl("notify_missions", "Mission alerts", "Be notified when a new mission is posted.", s.notify_missions)}
-      ${tgl("show_leaderboard", "Show me on leaderboards", "Let other members see your score.", s.show_leaderboard)}
-      <div class="row end" style="border:0;margin-top:12px"><button class="btn sm" onclick="saveSettings()">Save preferences</button></div>
-    </div>
-    <div class="card"><div class="sec"><h2>Password</h2></div>
-      <label style="margin-top:0">New password</label><input class="in" id="np1" type="password">
-      <label>Confirm new password</label><input class="in" id="np2" type="password">
-      <div class="row end" style="border:0;margin-top:14px"><button class="btn sm" onclick="changePassword()">Update password</button></div>
-    </div>
-  </div>
-  <div class="card gap danger">
-    <div class="sec"><h2>Delete account</h2></div>
-    <p class="muted" style="margin:0 0 14px">Permanently remove your account and everything linked to it.</p>
-    <button class="btn danger-btn sm" onclick="deleteWarning()">Delete my account</button>
-  </div>`;
 }
 
 // ---------- Members: one Role field (Seven Arcana, officer title, or none) ----------
@@ -2013,6 +1998,83 @@ function showAuthRedirectError(){
   history.replaceState(null, "", location.pathname);
 }
 
+
+// ---------- Google or GitHub: invite code step ----------
+function showInviteStep(){
+  $("acCard").classList.add("hidden");
+  $("inviteCard").classList.remove("hidden");
+  $("login").classList.remove("hidden");
+  $("app").classList.add("hidden");
+}
+async function finishOAuthSignup(){
+  const code = $("inviteStepCode").value.trim();
+  if(!code){ $("inviteStepErr").textContent = "Enter your invite code."; return; }
+  $("inviteStepErr").textContent = "Checking…";
+  const { error } = await sb.rpc("complete_oauth_signup", { p_code: code });
+  if(error){ $("inviteStepErr").textContent = error.message; return; }
+  location.reload();
+}
+async function cancelOAuthSignup(){
+  await sb.rpc("delete_pending_account");
+  await sb.auth.signOut();
+  location.reload();
+}
+
+// ---------- Connected accounts (Google and GitHub) ----------
+async function connectProvider(provider){
+  const { error } = await sb.auth.linkIdentity({ provider, options: { redirectTo: location.origin + location.pathname } });
+  if(error) alert(error.message);
+}
+async function disconnectProvider(provider){
+  if(!confirm("Disconnect this account? You will need another way to sign in.")) return;
+  const { data } = await sb.auth.getUserIdentities();
+  const ident = (data?.identities || []).find(i => i.provider === provider);
+  if(!ident){ render(); return; }
+  const { error } = await sb.auth.unlinkIdentity(ident);
+  if(error) alert(error.message);
+  render();
+}
+async function settingsView(){
+  const [{ data }, ids] = await Promise.all([
+    sb.from("profiles").select("notify_email,notify_missions,show_leaderboard").eq("id", me.id).single(),
+    sb.auth.getUserIdentities()
+  ]);
+  const s = data || {notify_email: true, notify_missions: false, show_leaderboard: true};
+  const identities = ids.data?.identities || [];
+  const has = p => identities.some(i => i.provider === p);
+  const acct = (p, label) => `<div class="row"><div><b>${label}</b><div class="muted">${has(p) ? "Connected" : "Not connected"}</div></div>
+    ${has(p)
+      ? (identities.length > 1 ? `<button class="btn ghost sm" onclick="disconnectProvider('${p}')">Disconnect</button>` : '<span class="muted" style="font-size:13px">Your only sign-in</span>')
+      : `<button class="btn sm" onclick="connectProvider('${p}')">Connect</button>`}</div>`;
+  const tgl = (k, label, desc, v) => `<div class="row"><div><b>${label}</b><div class="muted">${desc}</div></div>
+    <input type="checkbox" id="s_${k}" ${v ? 'checked' : ''} style="width:18px;height:18px;accent-color:#5ef0b8"></div>`;
+  return `
+  <div class="top"><div><h1>Settings</h1><p>Notifications, password, connected accounts and your account.</p></div></div>
+  <div class="grid g2">
+    <div class="card"><div class="sec"><h2>Notifications</h2></div>
+      ${tgl("notify_email", "Email notifications", "Get emails about new activity.", s.notify_email)}
+      ${tgl("notify_missions", "Mission alerts", "Be notified when a new mission is posted.", s.notify_missions)}
+      ${tgl("show_leaderboard", "Show me on leaderboards", "Let other members see your score.", s.show_leaderboard)}
+      <div class="row end" style="border:0;margin-top:12px"><button class="btn sm" onclick="saveSettings()">Save preferences</button></div>
+    </div>
+    <div class="card"><div class="sec"><h2>Password</h2></div>
+      <label style="margin-top:0">New password</label><input class="in" id="np1" type="password">
+      <label>Confirm new password</label><input class="in" id="np2" type="password">
+      <div class="row end" style="border:0;margin-top:14px"><button class="btn sm" onclick="changePassword()">Update password</button></div>
+    </div>
+  </div>
+  <div class="card gap">
+    <div class="sec"><h2>Connected accounts</h2></div>
+    <p class="muted" style="margin:0 0 6px">Connect Google or GitHub so you can always sign back in, even if you forget your password or lose access to your email. Connect at least one.</p>
+    ${acct("google", "Google")}
+    ${acct("github", "GitHub")}
+  </div>
+  <div class="card gap danger">
+    <div class="sec"><h2>Delete account</h2></div>
+    <p class="muted" style="margin:0 0 14px">Permanently remove your account and everything linked to it.</p>
+    <button class="btn danger-btn sm" onclick="deleteWarning()">Delete my account</button>
+  </div>`;
+}
 // ---------- Start ----------
 applyTheme();
 showAuthRedirectError();
