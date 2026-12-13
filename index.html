@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Soveris</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--c:#1d1e22;--s:#94a3b8;--m:#5ef0b8;--sf:rgba(148,163,184,.07);--sf2:rgba(148,163,184,.13);--ln:rgba(148,163,184,.16);--t:#f1f5f9}
 *{box-sizing:border-box}
@@ -388,12 +391,109 @@ body{background-image:none!important}
 .ac-oauth:hover{border-color:#5ef0b8;background:rgba(94,240,184,.06)}
 .ac-oauth svg{width:20px;height:20px;flex-shrink:0;color:#f1f5f9}
 .ac-oauth span{flex:0 1 auto}
+
+/* ===== v12: gold, champagne and black theme, landing page, sign-in pop-up ===== */
+:root{--c:#0a0a0a;--t:#f1e8d0;--s:#b8ad93;--m:#c9a24b;--mt:#c9a24b;--sf:rgba(241,232,208,.035);--sf2:rgba(241,232,208,.07);--ln:rgba(201,162,75,.22)}
+body{background:#0a0a0a}
+.btn{background:linear-gradient(135deg,#e9cf85,#b8893a);color:#0a0a0a}
+.btn.ghost,.btn.outline{background:transparent;color:#f1e8d0;border-color:rgba(201,162,75,.35)}
+.pill.m{background:rgba(201,162,75,.12);color:#d4af5a;border-color:rgba(201,162,75,.35)}
+.dico{background:rgba(201,162,75,.12);color:#d4af5a}
+.ic-badge{color:#d4af5a;border-color:rgba(201,162,75,.4)}
+.mission.mine{border-color:rgba(201,162,75,.5)}
+.switch::after{background:#c9a24b}
+.nav.on{box-shadow:inset 3px 0 0 #c9a24b}
+.node{border-color:#c9a24b;color:#d4af5a}
+.step-name{color:#b8ad93}
+.bub.me{background:linear-gradient(135deg,#e9cf85,#b8893a);color:#0a0a0a}
+.pillar-holder{border-color:rgba(201,162,75,.2)}
+#login{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(5,5,5,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+#login .ac-card{background:#0f0f0f;border:1px solid rgba(201,162,75,.28);box-shadow:0 30px 80px rgba(0,0,0,.6);position:relative;max-width:440px}
+.ac-x{position:absolute;top:12px;right:16px;background:none;border:0;color:#b8ad93;font-size:26px;line-height:1;cursor:pointer;padding:4px}
+.ac-x:hover{color:#d4af5a}
+.ac-title{color:#f1e8d0;font-family:"Cormorant Garamond",Georgia,serif;font-size:32px;font-weight:600}
+.ac-cap{color:#d9cdb0}
+.ac-input{background:rgba(0,0,0,.35);border-color:rgba(201,162,75,.3);color:#f1e8d0}
+.ac-input::placeholder{color:#7d7561}
+.ac-input:focus{border-color:#c9a24b;box-shadow:0 0 0 3px rgba(201,162,75,.15)}
+.ac-btn{background:linear-gradient(135deg,#e9cf85,#b8893a);color:#0a0a0a}
+.ac-btn:hover{background:linear-gradient(135deg,#f0d98f,#c39a48)}
+.ac-link{color:#d4af5a}
+.ac-err{color:#e88a7a}
+.ac-foot{color:#b8ad93}
+.ac-oauth{border-color:rgba(201,162,75,.3);color:#f1e8d0}
+.ac-oauth:hover{border-color:#c9a24b;background:rgba(201,162,75,.06)}
+.ac-or{color:#8f8570}
+.ac-or::before,.ac-or::after{background:rgba(201,162,75,.25)}
+#login .eye{color:#b8ad93}
+#login .eye:hover,#login .eye.on{color:#d4af5a}
+#acCard.su .ac-field{background:transparent;border-color:rgba(201,162,75,.35)}
+#acCard.su .ac-field:focus-within{border-color:#c9a24b;box-shadow:0 0 0 3px rgba(201,162,75,.12)}
+#acCard.su .ac-cap{background:#0f0f0f;color:#b8ad93}
+#acCard.su .ac-input{background:transparent}
+
+/* Landing page */
+#landing{min-height:100vh;background:#0a0a0a;color:#f1e8d0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.lnav{display:flex;align-items:center;gap:22px;padding:16px 44px;border-bottom:1px solid rgba(201,162,75,.2);position:sticky;top:0;background:rgba(10,10,10,.94);z-index:5}
+.lbrand{cursor:pointer;display:block}
+.lbrand img{height:60px;width:auto;display:block;mix-blend-mode:screen}
+.lsep{width:1px;height:44px;background:rgba(201,162,75,.35)}
+.lmenu{display:flex;gap:36px;margin-left:24px}
+.lmenu a{font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;color:#f1e8d0;cursor:pointer;position:relative;padding:6px 0}
+.lmenu a:hover{color:#d4af5a}
+.lmenu a.on{color:#d4af5a}
+.lmenu a.on::after{content:"";position:absolute;left:-6px;right:-6px;bottom:-4px;height:1px;background:linear-gradient(90deg,transparent,#c9a24b,transparent)}
+.lcta{margin-left:auto;background:transparent;border:1px solid rgba(201,162,75,.6);color:#f1e8d0;border-radius:999px;padding:10px 24px;font-family:"Cormorant Garamond",Georgia,serif;font-size:18px;cursor:pointer}
+.lcta:hover{background:rgba(201,162,75,.1)}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:40px;min-height:calc(100vh - 100px);padding:40px 64px;box-sizing:border-box;background:radial-gradient(700px 480px at 80% 45%,rgba(201,162,75,.10),transparent 70%)}
+.kicker{letter-spacing:.42em;font-size:13px;color:#c9a24b;margin:0 0 18px}
+.wordmark{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(64px,9vw,132px);font-weight:600;letter-spacing:.1em;margin:0;line-height:1;background:linear-gradient(180deg,#f7e3a6,#c9a24b 60%,#9c7330);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-line{width:380px;max-width:90%;height:1px;background:linear-gradient(90deg,#c9a24b,transparent);margin:22px 0 26px}
+.tagline{font-family:"Cormorant Garamond",Georgia,serif;font-size:27px;line-height:1.4;color:#cfc3a6;margin:0 0 36px}
+.explore{background:linear-gradient(135deg,#e9cf85,#b8893a);border:0;border-radius:999px;padding:16px 36px;font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;font-weight:600;color:#0a0a0a;cursor:pointer}
+.explore:hover{filter:brightness(1.05)}
+.hero-art{display:flex;justify-content:center}
+.hero-art img{width:min(560px,92%);mix-blend-mode:screen;filter:drop-shadow(0 0 60px rgba(201,162,75,.22))}
+.ipage{padding:90px 64px;min-height:calc(100vh - 100px);box-sizing:border-box}
+.ph{font-family:"Cormorant Garamond",Georgia,serif;font-size:48px;font-weight:600;color:#d4af5a;margin:0 0 16px}
+.soon{color:#b8ad93;font-size:18px}
+@media (max-width:900px){.hero{grid-template-columns:1fr;text-align:center;padding:40px 24px}.hero-line{margin:22px auto 26px}.lmenu{display:none}.lnav{padding:14px 18px}.hero-art img{width:min(340px,80%)}.ipage{padding:60px 24px}}
 </style>
 </head>
 <body>
 
 <!-- LOGIN / SIGN UP -->
-<div id="login">
+<div id="landing">
+  <header class="lnav">
+    <a class="lbrand" onclick="showPage('home')"><img src="logo.jpg" alt="Soveris crest"></a>
+    <span class="lsep"></span>
+    <nav class="lmenu">
+      <a data-p="home" class="on" onclick="showPage('home')">Home</a>
+      <a data-p="about" onclick="showPage('about')">About</a>
+      <a data-p="services" onclick="showPage('services')">Services</a>
+      <a data-p="portfolio" onclick="showPage('portfolio')">Portfolio</a>
+      <a data-p="contact" onclick="showPage('contact')">Contact</a>
+    </nav>
+    <button class="lcta" onclick="openLogin()">Get Started &nbsp;→</button>
+  </header>
+  <section class="lpage" id="pg-home">
+    <div class="hero">
+      <div>
+        <p class="kicker">INNOVATE &nbsp;•&nbsp; CREATE &nbsp;•&nbsp; GROW</p>
+        <h1 class="wordmark">SOVERIS</h1>
+        <div class="hero-line"></div>
+        <p class="tagline">Turning bold ideas into<br>lasting solutions.</p>
+        <button class="explore" onclick="showPage('about')">Explore More &nbsp;→</button>
+      </div>
+      <div class="hero-art"><img src="logo.jpg" alt=""></div>
+    </div>
+  </section>
+  <section class="lpage ipage hidden" id="pg-about"><h2 class="ph">About Soveris</h2><p class="soon">Content coming soon.</p></section>
+  <section class="lpage ipage hidden" id="pg-services"><h2 class="ph">Services</h2><p class="soon">Content coming soon.</p></section>
+  <section class="lpage ipage hidden" id="pg-portfolio"><h2 class="ph">Portfolio</h2><p class="soon">Content coming soon.</p></section>
+  <section class="lpage ipage hidden" id="pg-contact"><h2 class="ph">Contact</h2><p class="soon">Content coming soon.</p></section>
+</div>
+<div id="login" class="hidden" onclick="if(event.target===this)closeLogin()">
   <div class="ac-card hidden" id="inviteCard">
     <h2 class="ac-title">Enter your invite code</h2>
     <p class="ac-foot" style="margin:0 0 20px">You signed in with Google or GitHub. Enter the invite code you were given to finish creating your account.</p>
@@ -405,6 +505,7 @@ body{background-image:none!important}
   </div>
 
   <div class="ac-card" id="acCard">
+    <button type="button" class="ac-x" onclick="closeLogin()" aria-label="Close">×</button>
     <h2 class="ac-title" id="acTitle">Sign in to your account</h2>
     <div class="ac-field hidden" id="nameW"><span class="ac-cap">Full name</span>
       <input class="ac-input" id="name" placeholder="Your name" autocomplete="name"></div>
@@ -1535,6 +1636,7 @@ async function boot(){
   me = data;
   isAdmin = me.role === "admin";
   $("login").classList.add("hidden");
+  $("landing").classList.add("hidden");
   $("app").classList.remove("hidden");
   buildNav();
   refreshMe();
@@ -2075,6 +2177,22 @@ async function settingsView(){
     <button class="btn danger-btn sm" onclick="deleteWarning()">Delete my account</button>
   </div>`;
 }
+
+// ---------- Landing page navigation and the sign-in pop-up ----------
+function showPage(p){
+  document.querySelectorAll(".lpage").forEach(s => s.classList.toggle("hidden", s.id !== "pg-" + p));
+  document.querySelectorAll(".lmenu a").forEach(a => a.classList.toggle("on", a.dataset.p === p));
+  window.scrollTo(0, 0);
+}
+function openLogin(){
+  setMode("login");
+  $("acCard").classList.remove("hidden");
+  $("inviteCard").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  setTimeout(() => $("email").focus(), 50);
+}
+function closeLogin(){ $("login").classList.add("hidden"); }
+
 // ---------- Start ----------
 applyTheme();
 showAuthRedirectError();
